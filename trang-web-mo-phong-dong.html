@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L12 Bank – Mô phỏng thuật toán</title>
+<meta name="claude:search" content="Trang mô phỏng động từng bước các cấu trúc dữ liệu và thuật toán trong hệ thống ngân hàng L12 Bank: mảng tài khoản, danh sách liên kết sao kê, hàng đợi lệnh chuyển tiền, quầy giao dịch với hàng đợi ưu tiên khách VIP, ngăn xếp hoàn tác, bảng băm chỉ mục, đồ thị chống rửa tiền (BFS, DFS) và tuyến thanh toán phí thấp nhất (Dijkstra), tìm kiếm tuần tự và nhị phân, và trang Big-O so sánh số bước khi số tài khoản tăng. Có nút chạy, tạm dừng, bước trước, bước sau, tốc độ, tô sáng dòng code Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a classroom demo by a student group, shown on a projector to classmates and the lecturer
+   IDEA L12 Bank's internal system, opened in "simulation mode": every structure and algorithm runs step by step
+   PICTURE a stage where boxes, pointers and bars physically move, with the Python line that causes each move lit up
+   COLOUR HUB navy topbar, white ground, red for the thing being changed, gold for the thing being compared, green for done
+   TYPE Be Vietnam Pro (Vietnamese diacritics) + JetBrains Mono for code and pointer names
+   LAYOUT laptop: stage + player left, controls / code / variables right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0c1222);--card:light-dark(#ffffff,#141d33);--ink:light-dark(#0f172a,#e6eaf3);--mut:light-dark(#5b6880,#9aa6bd);--navy:#1e3a8a;--navy2:light-dark(#1e3a8a,#4a6fd8);--red:#c00000;--red2:light-dark(#c00000,#ff6b6b);--gold:#f5b700;--line:light-dark(#cfd8ec,#2a3654);--panel:light-dark(#eef2fa,#1a2440);
+--hlb:light-dark(#fff4c2,#4a3c06);--actb:light-dark(#ffe1e1,#4d1515);--okb:light-dark(#dcfce7,#0f3a22);--ok:#16a34a;--newb:light-dark(#dbeafe,#132f5e);--new:#2563eb;--dur:560ms}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){:root{--dur:0ms}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",Arial,sans-serif}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}
+button,select,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.tb-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px max(2vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:19px;flex:none}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--red);font-size:13px}
+.brand small{display:block;font-size:11px;font-weight:500;color:#b9c6ea}
+.brand>span:last-child{line-height:1.1}
+.menu{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+.menu::-webkit-scrollbar{display:none}
+.menu a{flex:none;color:#dbe4ff;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:500}
+.menu a:hover,.menu a:focus-visible,.menu a.cur{background:rgba(255,255,255,.15);color:#fff;outline:none}
+.menu a.cur{box-shadow:inset 0 -3px 0 var(--gold)}
+main{max-width:1320px;margin:0 auto;padding:18px max(2vw,14px) 40px}
+.page{display:none}.page.on{display:block}
+.phead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.phead h2{font-size:clamp(22px,2.6vw,30px);font-weight:800}
+.phead p{margin:4px 0 0;color:var(--mut);max-width:72ch}
+.kind{display:inline-block;font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--red2);margin-bottom:6px}
+.bigo{display:flex;gap:6px;flex-wrap:wrap}
+.bigo span{font:600 13px "JetBrains Mono",monospace;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:14px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+aside{display:grid;gap:14px}
+.stage{position:relative;overflow:hidden;border-radius:10px;background:var(--card);transition:height .45s ease}
+.inner{position:absolute;left:0;top:0;transform-origin:0 0}
+.inner svg{position:absolute;inset:0;overflow:visible}
+.msg{min-height:58px;margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--panel);font-size:16px;border-left:4px solid var(--navy2)}
+.msg b{color:var(--red2)}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.player button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600}
+.player button:hover{border-color:var(--navy2)}
+.player button.play{background:var(--red);color:#fff;border-color:var(--red);min-width:118px}
+.player select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 8px}
+.prog{flex:1 1 140px;height:8px;border-radius:99px;background:var(--panel);overflow:hidden;cursor:pointer}
+.prog i{display:block;height:100%;width:0;background:var(--navy2);transition:width .2s}
+.cnt{font:600 13px "JetBrains Mono",monospace;color:var(--mut);min-width:64px;text-align:right}
+.ops h3,.code h3,.vars h3{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.row label{font-size:13px;color:var(--mut)}
+.ops select,.ops input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 8px;max-width:100%}
+.ops input{width:110px}
+.btn{border:0;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn:hover{filter:brightness(1.12)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+pre{margin:0;font:12px/1.6 "JetBrains Mono",monospace;font-variant-ligatures:none;overflow-x:auto;background:light-dark(#0f1b3d,#0a1128);color:#d6e0ff;border-radius:10px;padding:10px 0}
+pre div{padding:0 12px;white-space:pre;border-left:3px solid transparent}
+pre div.on{background:rgba(245,183,0,.22);border-left-color:var(--gold);color:#fff}
+pre .c{color:#8ea3d6}
+.tog{font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:2px 8px;cursor:pointer;text-transform:none;letter-spacing:0}
+.vgrid{display:flex;flex-wrap:wrap;gap:6px}
+.vgrid span{font:13px "JetBrains Mono",monospace;background:var(--panel);border-radius:8px;padding:4px 9px}
+.vgrid span b{color:var(--navy2)}
+.vgrid span.ch{background:var(--hlb)}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:right}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+.cell.tn{border-radius:14px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:2px solid}
+/* stage items */
+.it{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:10px;font-size:13px;line-height:1.25;z-index:1;
+  transition:transform var(--dur) cubic-bezier(.45,.05,.25,1),width var(--dur),height var(--dur),opacity .35s,background-color .3s,border-color .3s,color .3s,box-shadow .3s}
+.it.leave{opacity:0}
+.it b{font-size:14px}.it span{color:var(--mut);font-size:12px}.it em{font-style:normal;font-weight:700;color:var(--navy2)}
+.cell{background:var(--card);border:2px solid var(--line);box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.hl{background:var(--hlb);border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 30%,transparent)}
+.act{background:var(--actb);border-color:var(--red2)}
+.ok{background:var(--okb);border-color:var(--ok)}
+.new{background:var(--newb);border-color:var(--new)}
+.dim{opacity:.28}
+.slot{border:2px dashed var(--line);background:transparent;z-index:0}
+.slot.open{border-color:var(--new);background:var(--newb)}
+.lbl{font:12px "JetBrains Mono",monospace;color:var(--mut);background:none}
+.lbl.ttl{font:700 13px "Be Vietnam Pro",sans-serif;color:var(--mut);align-items:flex-start}
+.ptr{background:var(--navy2);color:#fff;border-radius:999px;font:700 12px "JetBrains Mono",monospace;z-index:3}
+.ptr::after{content:"";position:absolute;left:50%;margin-left:-6px;border:6px solid transparent}
+.ptr.dn::after{top:100%;border-top-color:var(--navy2)}
+.ptr.up::after{bottom:100%;border-bottom-color:var(--navy2)}
+.ptr.lf::after{right:100%;left:auto;top:50%;margin:-6px 0 0;border-right-color:var(--navy2)}
+.ptr.red{background:var(--red2)}.ptr.red.dn::after{border-top-color:var(--red2)}.ptr.red.up::after{border-bottom-color:var(--red2)}
+.ptr.gold{background:var(--gold);color:#111}.ptr.gold.dn::after{border-top-color:var(--gold)}.ptr.gold.up::after{border-bottom-color:var(--gold)}
+.ptr.grey{background:#8592ab}.ptr.grey.dn::after{border-top-color:#8592ab}.ptr.grey.lf::after{border-right-color:#8592ab}
+.none{font:700 12px "JetBrains Mono",monospace;color:var(--mut);border:2px dashed var(--line)}
+.band{background:color-mix(in srgb,var(--navy2) 9%,transparent);border:2px dashed color-mix(in srgb,var(--navy2) 55%,transparent);z-index:0;border-radius:12px;justify-content:flex-end;padding-bottom:2px}
+.band.red{background:color-mix(in srgb,var(--red2) 10%,transparent);border-color:var(--red2)}
+.band small{font:700 11px "JetBrains Mono",monospace;color:var(--navy2)}
+.box{background:var(--card);border:2px solid var(--line);align-items:flex-start;padding:8px 12px;text-align:left}
+.box b{font-size:20px}.box.big b{font-size:26px}
+.chipi{background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;flex-direction:row;gap:6px;justify-content:flex-start;padding:0 8px;white-space:nowrap;overflow:hidden}
+.chipi.ok{background:var(--okb);border-color:var(--ok)}.chipi.act{background:var(--actb);border-color:var(--red2)}
+.bar{background:var(--navy2);color:#fff;border-radius:7px 7px 2px 2px;justify-content:flex-end;padding-bottom:4px;font:700 11px "JetBrains Mono",monospace}
+.bar i{position:absolute;top:-19px;left:-10px;right:-10px;font-style:normal;color:var(--ink);font:600 12px "JetBrains Mono",monospace}
+.bar u{position:absolute;bottom:-20px;left:-10px;right:-10px;text-decoration:none;color:var(--mut);font:500 12px "Be Vietnam Pro",sans-serif}
+.bar.cmp{background:var(--gold);color:#111}.bar.swp{background:var(--red2)}.bar.done{background:var(--ok)}
+.bar.piv{background:#7c3aed}.bar.lt{background:#38bdf8;color:#08263a}.bar.eq{background:#a78bfa}.bar.gt{background:#fb923c;color:#3a1600}
+.calc{background:var(--panel);border:2px solid var(--line);align-items:flex-start;padding:10px 14px;text-align:left;font-family:"JetBrains Mono",monospace}
+.calc b{font-size:22px;color:var(--red2)}
+svg line{stroke:var(--mut);stroke-width:2.2}
+svg line.hl{stroke:var(--red2);stroke-width:3}
+svg line.new{stroke:var(--new);stroke-width:3;stroke-dasharray:6 4}
+svg line.wall{stroke:var(--navy2);stroke-width:4}
+svg line.dash{stroke:#7c3aed;stroke-width:2;stroke-dasharray:6 5}
+.hbar{border-radius:6px;background:var(--navy2);justify-content:center}
+.hbar.warn{background:var(--gold)}.hbar.act{background:var(--red2)}.hbar.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 45%,transparent)}
+.lbl.val{align-items:flex-start;text-align:left;font-family:"Be Vietnam Pro",sans-serif}.lbl.val b{color:var(--ink);font-size:14px}.lbl.val span{font-size:12px}
+svg line.grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+table.cmp a{color:var(--navy2)}
+.cell.vip{border-color:#d4a000;background:light-dark(#fff8dc,#3a3008)}.cell.vip.hl{background:var(--hlb);border-color:var(--gold)}.cell.vip.ok{background:var(--okb);border-color:var(--ok)}
+.ops label input{width:18px;height:18px;vertical-align:-3px}
+.cell.gn{border-radius:50%;border-width:3px;border-color:var(--navy2)}
+.lbl.gw{font-size:12px;background:var(--card);border-radius:6px}
+.lbl.gd{font:700 12px "JetBrains Mono",monospace;color:var(--red2)}
+/* home */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.cards a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;transition:border-color .2s,transform .2s}
+.cards a:hover{border-color:var(--red2);transform:translateY(-2px)}
+.cards a b{display:block;font-size:17px;margin-bottom:4px}
+.cards a span{color:var(--mut);font-size:14px}
+.cards a small{display:inline-block;margin-top:8px;font:600 12px "JetBrains Mono",monospace;color:var(--red2)}
+.keys{margin-top:16px;color:var(--mut);font-size:14px}
+kbd{font:600 12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;background:var(--card);color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="tb-in">
+  <a class="brand" href="#home"><span class="logo">L12</span><span>L12 Bank<small>Chế độ mô phỏng thuật toán</small></span></a>
+  <nav class="menu" aria-label="Mô phỏng">
+    <a href="#home">Tổng quan</a><a href="#bigo">Big-O</a><a href="#mang">Mảng</a><a href="#dslk">DS liên kết</a><a href="#hangdoi">Hàng đợi</a><a href="#quay">Quầy giao dịch</a><a href="#nganxep">Ngăn xếp</a><a href="#bam">Bảng băm</a><a href="#dothi">Đồ thị</a><a href="#timkiem">Tìm kiếm</a>
+  </nav>
+</div></header>
+<main id="main">
+<section class="page" id="p-home">
+  <div class="phead"><div><span class="kind">L12 Bank · mô phỏng động</span><h2>Xem từng bước cấu trúc dữ liệu chạy bên trong ngân hàng</h2>
+  <p>Mỗi trang là một nghiệp vụ của L12 Bank. Bấm một thao tác, các ô, con trỏ và cột sẽ di chuyển từng bước, đồng thời dòng code Python tương ứng (lấy từ project ngân hàng) được tô sáng.</p></div></div>
+  <div class="cards" id="homecards"></div>
+  <p class="keys">Phím tắt: <kbd>Space</kbd> chạy / tạm dừng · <kbd>←</kbd> bước trước · <kbd>→</kbd> bước sau · <kbd>Home</kbd> về bước đầu. Màu: <b style="color:#c9a000">vàng</b> = đang so sánh, <b style="color:var(--red2)">đỏ</b> = đang thay đổi, <b style="color:var(--ok)">xanh lá</b> = xong, <b style="color:var(--new)">xanh dương</b> = phần tử mới.</p>
+</section>
+</main>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const tr=v=>(v/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';
+const vnd=v=>Math.round(v).toLocaleString('vi-VN')+' đ';
+const pw=t=>Math.round(18+String(t).length*7.6);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const NAMES=['An','Bình','Chi','Dũng','Hà','Hải','Hùng','Lan','Linh','Long','Mai','Nam','Phong','Quân','Sơn','Tâm','Thảo','Trang','Tuấn','Vy'];
+const HO=['Nguyễn','Trần','Lê','Phạm','Võ','Đặng','Bùi','Đỗ'];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let KEY=0; const nk=p=>p+(++KEY);
+
+/* ---------- Stage: keyed items that glide between snapshots ---------- */
+class Stage{
+  constructor(host,W,H){
+    this.host=host;this.W=W;this.H=H;this.map=new Map();
+    this.inner=document.createElement('div');this.inner.className='inner';
+    this.inner.style.width=W+'px';this.inner.style.height=H+'px';
+    this.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    this.svg.setAttribute('viewBox',`0 0 ${W} ${H}`);this.svg.setAttribute('width',W);this.svg.setAttribute('height',H);
+    this.inner.append(this.svg);host.append(this.inner);
+    new ResizeObserver(()=>this.fit()).observe(host);this.fit();
+  }
+  fit(){const w=this.host.clientWidth;if(!w)return;const s=w/this.W;this.inner.style.transform=`scale(${s})`;this.host.style.height=((this.curH||this.H)*s)+'px';}
+  render(snap){
+    const nh=snap.H||this.H;if(nh!==this.curH){this.curH=nh;this.inner.style.height=nh+'px';this.fit();}
+    const seen=new Set();
+    for(const it of snap.items){
+      let el=this.map.get(it.k);const tf=`translate(${it.x}px,${it.y}px)`;
+      if(!el){
+        el=document.createElement('div');this.inner.append(el);this.map.set(it.k,el);
+        el.style.transition='none';el.style.opacity='0';
+        el.style.transform=it.f?`translate(${it.f[0]}px,${it.f[1]}px)`:tf;
+        el.style.width=it.w+'px';el.style.height=it.h+'px';
+        void el.offsetWidth;el.style.transition='';el.style.opacity='';
+      }
+      el.className='it '+(it.c||'');
+      el.style.transform=tf;el.style.width=it.w+'px';el.style.height=it.h+'px';
+      if(it.z!=null)el.style.zIndex=it.z;
+      const t=it.t??'';if(el._t!==t){el.innerHTML=t;el._t=t;}
+      seen.add(it.k);
+    }
+    for(const [k,el] of this.map)if(!seen.has(k)){el.classList.add('leave');this.map.delete(k);setTimeout(()=>el.remove(),450);}
+    const defs=`<defs>${['','hl','new'].map(c=>`<marker id="ar${c}${this.uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c==='hl'?'var(--red2)':c==='new'?'var(--new)':'var(--mut)'}"/></marker>`).join('')}</defs>`;
+    this.svg.innerHTML=defs+(snap.lines||[]).map(l=>`<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" class="${l.c||''}" ${l.na?'':`marker-end="url(#ar${l.c==='hl'||l.c==='new'?l.c:''}${this.uid})"`}/>`).join('');
+  }
+}
+let UID=0;
+
+/* ---------- Page + player factory ---------- */
+const SIMS=[];
+function makeSim(cfg){
+  const sec=document.createElement('section');sec.className='page';sec.id='p-'+cfg.id;
+  sec.innerHTML=`<div class="phead"><div><span class="kind">${cfg.kind}</span><h2>${cfg.title}</h2><p>${cfg.sub}</p></div><div class="bigo">${cfg.bigo.map(b=>`<span>${b}</span>`).join('')}</div></div>
+  <div class="grid"><div class="card"><div class="stage"></div><div class="msg" aria-live="polite"></div>
+   <div class="player"><button data-a="first" title="Về bước đầu (Home)">⏮</button><button data-a="prev" title="Bước trước (←)">◀ Trước</button><button data-a="play" class="play">▶ Chạy</button><button data-a="next" title="Bước sau (→)">Sau ▶</button>
+   <select data-a="speed" title="Tốc độ"><option value="1700">Chậm</option><option value="1000" selected>Vừa</option><option value="550">Nhanh</option><option value="250">Rất nhanh</option></select>
+   <div class="prog"><i></i></div><span class="cnt">0/0</span></div>${cfg.legend?`<div class="legend">${cfg.legend}</div>`:''}</div>
+  <aside><div class="card ops"><h3>Thao tác</h3>${cfg.ui}</div>
+   <div class="card code"><h3>Code Python <button class="tog">Ẩn</button></h3><pre></pre></div>
+   <div class="card vars"><h3>Biến &amp; trạng thái</h3><div class="vgrid"></div>${cfg.extra||''}</div></aside></div>`;
+  $('#main').append(sec);
+  const sim=Object.assign({sec,steps:[],i:0,timer:null,ck:null},cfg);
+  sim.stage=new Stage($('.stage',sec),cfg.W,cfg.H);sim.stage.uid=++UID;
+  const playBtn=$('[data-a=play]',sec),spd=$('[data-a=speed]',sec);
+  sim.speed=()=>+spd.value;
+  sim.show=i=>{
+    if(!sim.steps.length)return;
+    sim.i=Math.max(0,Math.min(i,sim.steps.length-1));const s=sim.steps[sim.i];
+    document.documentElement.style.setProperty('--dur',Math.min(620,sim.speed()*.62)+'ms');
+    sim.stage.render(s);$('.msg',sec).innerHTML=s.msg||'';
+    if(s.ck!==sim.ck){sim.ck=s.ck;$('pre',sec).innerHTML=(sim.code[s.ck]||[]).map(l=>`<div>${esc(l).replace(/(#.*)$/,'<span class="c">$1</span>')||' '}</div>`).join('');}
+    const ln=[].concat(s.ln??[]);$$('pre div',sec).forEach((d,k)=>d.classList.toggle('on',ln.includes(k)));
+    const on=$('pre div.on',sec);if(on){const p=on.parentElement;p.scrollTop=on.offsetTop-p.clientHeight/2;}
+    const prev=sim.i>0?sim.steps[sim.i-1].v||{}:{};
+    $('.vgrid',sec).innerHTML=Object.entries(s.v||{}).map(([k,v])=>`<span class="${prev[k]!==v&&sim.i>0?'ch':''}">${k} = <b>${v}</b></span>`).join('')||'<span>—</span>';
+    $('.prog i',sec).style.width=(sim.steps.length>1?sim.i/(sim.steps.length-1)*100:100)+'%';
+    $('.cnt',sec).textContent=(sim.i+1)+'/'+sim.steps.length;
+    if(sim.onShow)sim.onShow(s);
+  };
+  sim.stop=()=>{clearTimeout(sim.timer);sim.timer=null;playBtn.textContent='▶ Chạy';};
+  const tick=()=>{if(sim.i>=sim.steps.length-1){sim.stop();return;}sim.show(sim.i+1);sim.timer=setTimeout(tick,sim.speed());};
+  sim.play=()=>{if(sim.i>=sim.steps.length-1)sim.show(0);playBtn.textContent='⏸ Tạm dừng';sim.timer=setTimeout(tick,sim.speed()*.6);};
+  sim.toggle=()=>sim.timer?sim.stop():sim.play();
+  sim.load=(steps,auto=true)=>{sim.stop();sim.steps=steps;sim.show(0);if(auto&&steps.length>1)sim.play();};
+  $('.player',sec).addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+    if(a==='play')sim.toggle();else{sim.stop();sim.show(a==='first'?0:a==='prev'?sim.i-1:sim.i+1);}});
+  $('.prog',sec).addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();sim.stop();sim.show(Math.round((e.clientX-r.left)/r.width*(sim.steps.length-1)));});
+  $('.tog',sec).addEventListener('click',e=>{const p=$('pre',sec);p.hidden=!p.hidden;e.target.textContent=p.hidden?'Hiện':'Ẩn';});
+  /* step recorder: S(hl,msg,ln,vars) snapshots the model through cfg.draw */
+  sim.rec=ck=>{const st=[];const f=(hl,msg,ln,v)=>{st.push(Object.assign(sim.draw(hl||{}),{msg,ln,v,ck:f.ck}));};f.ck=ck;f.steps=st;return f;};
+  SIMS.push(sim);cfg.bind(sim,sec);
+  const a=document.createElement('a');a.href='#'+cfg.id;a.innerHTML=`<b>${cfg.title}</b><span>${cfg.card}</span><br><small>${cfg.bigo.join(' · ')}</small>`;cfg.first?$('#homecards').prepend(a):$('#homecards').append(a);
+  return sim;
+}
+const ptr=(k,cx,y,t,c='')=>({k,x:Math.round(cx-pw(t)/2),y,w:pw(t),h:22,c:'ptr '+c,t});
+
+/* =====================================================================
+   1. MẢNG – danh sách tài khoản lưu liên tiếp trong bộ nhớ
+   ===================================================================== */
+makeSim({id:'mang',kind:'Cấu trúc dữ liệu 1 · Mảng',title:'Mảng · Danh sách tài khoản',
+ sub:'Các tài khoản nằm liên tiếp trong bộ nhớ. Truy cập theo chỉ số rất nhanh, nhưng chèn hoặc xóa ở giữa phải dời các phần tử phía sau.',
+ card:'Tài khoản nằm liên tiếp, xem vì sao chèn giữa phải dời ô.',bigo:['a[i]: O(1)','chèn/xóa giữa: O(n)','thêm cuối: O(1)'],
+ W:960,H:270,
+ code:{
+  truy:['tk = a[i]        # địa chỉ = gốc + i × 8','                 # không cần duyệt → O(1)'],
+  chen:['def chen(a, i, tk):','    a.append(None)             # mở thêm 1 ô ở cuối','    j = len(a) - 1','    while j > i:','        a[j] = a[j - 1]        # dời sang phải 1 ô','        j = j - 1','    a[i] = tk                  # đặt tài khoản mới'],
+  xoa:['def xoa(a, i):','    j = i','    while j < len(a) - 1:','        a[j] = a[j + 1]        # dời sang trái 1 ô','        j = j + 1','    a.pop()                    # bỏ ô cuối'],
+  cuoi:['a.append(tk)     # đặt vào ô trống ở cuối','                 # không phải dời ai → O(1)']},
+ ui:`<div class="row"><label>Vị trí i</label><select class="pos"></select></div>
+  <div class="row"><button class="btn" data-o="truy">Truy cập a[i]</button><button class="btn red" data-o="chen">Chèn vào i</button><button class="btn" data-o="xoa">Xóa a[i]</button></div>
+  <div class="row"><button class="btn alt" data-o="cuoi">Thêm vào cuối</button><button class="btn alt" data-o="reset">Đặt lại</button></div>
+  <p class="note">Sức chứa demo: 8 ô. Thử chèn vào vị trí 0 rồi vào cuối để so sánh số lần dời.</p>`,
+ init(){this.m={a:[],cap:8};for(let i=0;i<5;i++)this.m.a.push(this.acc());},
+ acc(){return{k:nk('a'),stk:String(1000+rnd(1,99)).padStart(4,'0'),ten:pick(NAMES),du:rnd(5,90)*1e6/2};},
+ draw(h){const X=i=>30+i*114,items=[],c=h.c||{};
+  for(let i=0;i<this.m.cap;i++){items.push({k:'s'+i,x:X(i),y:140,w:104,h:86,c:'slot'+(h.open===i?' open':'')});
+   items.push({k:'ix'+i,x:X(i),y:232,w:104,h:20,c:'lbl',t:`a[${i}] @${2000+i*8}`});}
+  this.m.a.forEach((e,i)=>{if(e)items.push({k:e.k,x:X(i),y:140,w:104,h:86,c:'cell '+(c[e.k]||''),t:`<b>${e.stk}</b><span>${e.ten}</span><em>${tr(e.du)}</em>`});});
+  if(h.hover)items.push({k:h.hover.k,x:X(h.hi),y:6,w:104,h:86,c:'cell new',t:`<b>${h.hover.stk}</b><span>${h.hover.ten}</span><em>${tr(h.hover.du)}</em>`,f:[X(h.hi),-90]});
+  for(const [n,i,cl] of h.p||[])items.push(ptr('p'+n,X(i)+52,108,n,cl));
+  return{items};},
+ bind(sim,sec){
+  const sel=$('.pos',sec);
+  const fill=()=>{const n=sim.m.a.length,v=+sel.value||0;sel.innerHTML=Array.from({length:n+1},(_,i)=>`<option>${i}</option>`).join('');sel.value=Math.min(v,n);};
+  sim.reset=()=>{sim.init();fill();const S=sim.rec('truy');S({},`Mảng gồm <b>${sim.m.a.length}</b> tài khoản, nằm sát nhau từ địa chỉ 2000, mỗi ô 8 byte. Chọn vị trí i rồi bấm một thao tác.`,[],{n:sim.m.a.length,'sức chứa':8});sim.load(S.steps,false);};
+  sec.addEventListener('click',e=>{const o=e.target.dataset?.o;if(!o)return;const m=sim.m,a=m.a,i=+sel.value,n=a.length;let S;
+   if(o==='reset')return sim.reset();
+   if(o==='truy'){S=sim.rec('truy');if(i>=n){S({},`Vị trí ${i} chưa có tài khoản (mảng chỉ có ${n} phần tử, chỉ số 0..${n-1}).`,[],{n});return sim.load(S.steps);}
+    S({p:[['i',i,'gold']]},`Muốn lấy a[${i}]: máy tính tính <b>địa chỉ = 2000 + ${i} × 8 = ${2000+i*8}</b>.`,0,{i,n});
+    S({p:[['i',i,'gold']],c:{[a[i].k]:'ok'}},`Nhảy thẳng tới ô ${2000+i*8}: tài khoản <b>${a[i].stk} – ${a[i].ten}</b>, số dư ${vnd(a[i].du)}. Chỉ <b>1 bước</b>, dù mảng dài bao nhiêu → O(1).`,[0,1],{i,n,'kết quả':a[i].stk});}
+   if(o==='cuoi'||o==='chen'){if(n>=m.cap){S=sim.rec(o);S({},'Mảng đã đầy 8 ô. Mảng tĩnh phải cấp phát vùng nhớ mới lớn hơn rồi chép toàn bộ sang (O(n)).',[],{n});return sim.load(S.steps);}
+    const e=sim.acc();
+    if(o==='cuoi'){S=sim.rec('cuoi');S({hover:e,hi:n,open:n},`Tài khoản mới <b>${e.stk}</b> cần thêm vào cuối.`,0,{n});a.push(e);
+     S({c:{[e.k]:'new'}},`Đặt vào ô a[${n}] còn trống. <b>Không dời phần tử nào</b> → O(1).`,[0,1],{n:a.length,'số lần dời':0});}
+    else{S=sim.rec('chen');let d=0;
+     S({hover:e,hi:i},`Chèn tài khoản <b>${e.stk}</b> vào vị trí ${i}. Ô ${i} đang có người, nên phải dời từ cuối về.`,0,{i,n,'số lần dời':0});
+     a.push(null);S({hover:e,hi:i,open:n},'Mở thêm 1 ô trống ở cuối mảng.',[1,2],{i,j:n,n:a.length,'số lần dời':0});
+     for(let j=n;j>i;j--){S({hover:e,hi:i,p:[['j',j],['i',i,'gold']],c:{[a[j-1].k]:'hl'}},`j = ${j} > i = ${i} → cần dời a[${j-1}] sang ô ${j}.`,3,{i,j,'số lần dời':d});
+      a[j]=a[j-1];a[j-1]=null;d++;S({hover:e,hi:i,open:j-1,p:[['j',j],['i',i,'gold']],c:{[a[j].k]:'act'}},`Dời <b>${a[j].stk}</b> từ a[${j-1}] sang a[${j}] (lần dời thứ ${d}).`,[4,5],{i,j,'số lần dời':d});}
+     a[i]=e;S({c:{[e.k]:'new'},p:[['i',i,'gold']]},`Đặt <b>${e.stk}</b> vào a[${i}]. Tổng cộng <b>${d} lần dời</b>: chèn càng gần đầu càng tốn → O(n).`,6,{i,n:a.length,'số lần dời':d});}}
+   if(o==='xoa'){S=sim.rec('xoa');if(i>=n){S({},`Vị trí ${i} không có tài khoản để xóa.`,[],{n});return sim.load(S.steps);}let d=0;const g=a[i];
+    S({p:[['i',i,'red']],c:{[g.k]:'act'}},`Xóa tài khoản <b>${g.stk}</b> ở a[${i}] (ví dụ khách đóng tài khoản).`,0,{i,n,'số lần dời':0});
+    a[i]=null;S({p:[['i',i,'red']],open:i},`Ô a[${i}] trống, nhưng mảng không được có lỗ hổng ở giữa → dời các phần tử sau lên.`,1,{i,j:i,n,'số lần dời':0});
+    for(let j=i;j<n-1;j++){S({open:j,p:[['j',j]],c:{[a[j+1].k]:'hl'}},`j = ${j} < ${n-1} → lấy a[${j+1}] dời sang trái.`,2,{i,j,'số lần dời':d});
+     a[j]=a[j+1];a[j+1]=null;d++;S({open:j+1,p:[['j',j]],c:{[a[j].k]:'act'}},`Dời <b>${a[j].stk}</b> từ a[${j+1}] về a[${j}] (lần dời thứ ${d}).`,[3,4],{i,j,'số lần dời':d});}
+    a.pop();S({},`Bỏ ô cuối. Xóa xong với <b>${d} lần dời</b> → O(n).`,5,{n:a.length,'số lần dời':d});}
+   fill();sim.load(S.steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   2. DANH SÁCH LIÊN KẾT – sao kê giao dịch (mới nhất ở đầu)
+   ===================================================================== */
+const LOAI=[['Nạp',1],['Rút',-1],['Chuyển đi',-1],['Chuyển đến',1]];
+makeSim({id:'dslk',kind:'Cấu trúc dữ liệu 2 · Danh sách liên kết đơn',title:'Danh sách liên kết · Sao kê giao dịch',
+ sub:'Lịch sử giao dịch của một tài khoản là chuỗi các nút nối bằng con trỏ "tiep". Giao dịch mới nhất được thêm vào đầu, chỉ cần đổi hai con trỏ.',
+ card:'Sao kê là chuỗi nút; thêm/xóa đầu chỉ đổi con trỏ.',bigo:['them_dau: O(1)','xoa_dau: O(1)','tìm/duyệt: O(n)'],
+ W:960,H:330,
+ code:{
+  them:['def them_dau(self, du_lieu):','    nut_moi = Nut(du_lieu)','    nut_moi.tiep = self.dau','    self.dau = nut_moi','    self.so_luong = self.so_luong + 1'],
+  xoa:['def xoa_dau(self):            # dùng khi hoàn tác','    if self.dau is None:','        return None','    nut = self.dau','    self.dau = nut.tiep','    self.so_luong = self.so_luong - 1','    return nut.du_lieu'],
+  tim:['def tim(self, ma):','    p = self.dau','    while p is not None:','        if p.du_lieu.ma == ma:','            return p.du_lieu','        p = p.tiep','    return None']},
+ ui:`<div class="row"><button class="btn red" data-o="them">Thêm giao dịch mới (đầu)</button><button class="btn" data-o="xoa">Xóa đầu</button></div>
+  <div class="row"><label>Mã GD</label><select class="ma"></select><button class="btn" data-o="tim">Tìm (duyệt)</button></div>
+  <div class="row"><button class="btn alt" data-o="reset">Đặt lại</button></div><p class="note">Demo tối đa 6 nút cho vừa màn hình.</p>`,
+ init(){this.m={l:[],nm:null,seq:0};for(let i=0;i<3;i++)this.m.l.unshift(this.gd());},
+ gd(){const [loai,s]=pick(LOAI);this.m.seq++;return{k:nk('n'),ma:'GD'+String(this.m.seq).padStart(2,'0'),loai,tien:rnd(1,40)*5e5*s};},
+ draw(h){const X=i=>70+i*144,l=this.m.l,items=[],lines=[],c=h.c||{};
+  const nt=e=>`<b>${e.ma}</b><span>${e.loai}</span><em>${e.tien>0?'+':''}${tr(e.tien)}</em>`;
+  l.forEach((e,i)=>{items.push({k:e.k,x:X(i),y:110,w:104,h:66,c:'cell '+(c[e.k]||''),t:nt(e)});
+   lines.push({x1:X(i)+104,y1:143,x2:i<l.length-1?X(i+1)-2:X(i)+140,y2:143,c:h.cut===i?'hl':''});});
+  const nx=l.length?X(l.length-1)+142:X(0);items.push({k:'none',x:nx,y:131,w:52,h:24,c:'none',t:'None'});
+  if(this.m.nm){const e=this.m.nm;items.push({k:e.k,x:X(0),y:244,w:104,h:66,c:'cell new',t:nt(e),f:[X(0),340]});
+   if(h.link)lines.push({x1:X(0)+104,y1:262,x2:l.length?X(0)+60:nx+26,y2:l.length?178:157,c:'new'});}
+  const at=(i,y,dn)=>i==='nm'?[X(0)+52,214]:i<0||i>=l.length?[nx+26,dn?99:162]:[X(i)+52,y];
+  const d=at(h.dau??0,80,1);items.push(ptr('dau',d[0],d[1],'dau','dn'+(h.dau==='nm'?' red':'')));
+  if(h.p!=null){const q=at(h.p,186,0);items.push(ptr('pp',q[0],q[1],h.pn||'p','up gold'));}
+  if(h.nmLbl)items.push(ptr('nml',X(0)+52+86,312-30,'nut_moi','up'));
+  return{items,lines};},
+ bind(sim,sec){
+  const sel=$('.ma',sec);const fill=()=>{sel.innerHTML=sim.m.l.map(e=>`<option>${e.ma}</option>`).join('')+'<option>GD99</option>';};
+  const V=()=>({so_luong:sim.m.l.length,dau:sim.m.l[0]?.ma??'None'});
+  sim.reset=()=>{sim.init();fill();const S=sim.rec('them');S({},'Sao kê của TK 1001: mỗi nút giữ một giao dịch và con trỏ <b>tiep</b> trỏ tới nút sau. Nút cuối trỏ về <b>None</b>.',[],V());sim.load(S.steps,false);};
+  sec.addEventListener('click',e=>{const o=e.target.dataset?.o;if(!o)return;const m=sim.m,l=m.l;let S;
+   if(o==='reset')return sim.reset();
+   if(o==='them'){S=sim.rec('them');if(l.length>=6){S({},'Demo đã đủ 6 nút. Hãy xóa bớt hoặc đặt lại.',[],V());return sim.load(S.steps);}
+    const g=sim.gd();m.nm=g;
+    S({nmLbl:1},`Giao dịch mới <b>${g.ma}</b> (${g.loai} ${tr(Math.abs(g.tien))}): tạo nút mới ở một chỗ bất kỳ trong bộ nhớ.`,1,V());
+    S({nmLbl:1,link:1},'Cho <b>nut_moi.tiep</b> trỏ tới nút đang đứng đầu. Chưa có nút nào bị dời.',2,V());
+    S({nmLbl:1,link:1,dau:'nm'},'Chuyển con trỏ <b>dau</b> sang nút mới. Xong: chỉ đổi <b>2 con trỏ</b>.',3,V());
+    m.nm=null;l.unshift(g);S({c:{[g.k]:'new'}},`Vẽ lại cho dễ nhìn: <b>${g.ma}</b> giờ đứng đầu sao kê. Thêm đầu luôn tốn cùng một công → <b>O(1)</b>.`,4,V());}
+   if(o==='xoa'){S=sim.rec('xoa');if(!l.length){S({},'Danh sách rỗng: <b>dau is None</b> → trả về None.',[1,2],V());return sim.load(S.steps);}
+    const g=l[0];S({p:0,pn:'nut',c:{[g.k]:'act'}},`<b>nut = self.dau</b>: giữ lại nút đầu (${g.ma}) để trả về.`,3,V());
+    S({p:0,pn:'nut',dau:1,c:{[g.k]:'act'},cut:0},`<b>self.dau = nut.tiep</b>: con trỏ dau nhảy sang nút kế tiếp. Nút ${g.ma} không còn ai trỏ tới.`,4,V());
+    l.shift();S({},`Nút ${g.ma} bị bỏ khỏi danh sách. Xóa đầu cũng chỉ <b>O(1)</b>, các nút khác không phải dời.`,[5,6],V());}
+   if(o==='tim'){S=sim.rec('tim');const ma=sel.value;let dem=0;
+    S({p:0},`Tìm giao dịch <b>${ma}</b>. Danh sách không có chỉ số, phải bắt đầu từ <b>dau</b>.`,1,{ma,p:l[0]?.ma??'None','số nút đã xem':0});
+    let i=0;for(;i<l.length;i++){dem++;
+     if(l[i].ma===ma){S({p:i,c:{[l[i].k]:'ok'}},`p.du_lieu.ma = ${l[i].ma} → <b>tìm thấy</b> sau ${dem} nút.`,[3,4],{ma,p:l[i].ma,'số nút đã xem':dem});break;}
+     S({p:i,c:{[l[i].k]:'hl'}},`So sánh ${l[i].ma} với ${ma}: khác.`,[2,3],{ma,p:l[i].ma,'số nút đã xem':dem});
+     S({p:i+1},`<b>p = p.tiep</b>: đi theo mũi tên sang nút ${l[i+1]?.ma??'None'}.`,5,{ma,p:l[i+1]?.ma??'None','số nút đã xem':dem});}
+    if(i>=l.length)S({p:l.length},`p là None: đã đi hết ${dem} nút mà không thấy ${ma} → O(n).`,6,{ma,p:'None','số nút đã xem':dem});}
+   fill();sim.load(S.steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   3. HÀNG ĐỢI – lệnh chuyển tiền xử lý theo thứ tự đến (FIFO)
+   ===================================================================== */
+const TK3=()=>[{stk:'1001',ten:'An',du:5e6},{stk:'1002',ten:'Bình',du:2e6},{stk:'1003',ten:'Chi',du:1e6}];
+makeSim({id:'hangdoi',kind:'Cấu trúc dữ liệu 3 · Hàng đợi (FIFO)',title:'Hàng đợi · Lệnh chuyển tiền',
+ sub:'Lệnh chuyển tiền vào cuối hàng, hệ thống lấy lệnh ở đầu hàng ra xử lý: lệnh đến trước được xử lý trước. Lệnh không đủ số dư bị từ chối.',
+ card:'Lệnh vào cuối, xử lý ở đầu; có lệnh bị từ chối.',bigo:['them (enqueue): O(1)','lay (dequeue): O(1)'],
+ W:960,H:340,
+ code:{
+  them:['def them(self, du_lieu):      # enqueue','    nut_moi = Nut(du_lieu)','    if self.cuoi is None:          # hàng đang rỗng','        self.dau = nut_moi','        self.cuoi = nut_moi','    else:','        self.cuoi.tiep = nut_moi','        self.cuoi = nut_moi'],
+  xuly:['def xu_ly_mot_lenh(self):','    lenh = self.hang_doi_lenh.lay()  # dequeue ĐẦU','    if lenh is None:','        return None','    if gui.so_du < so_tien:','        return "TỪ CHỐI: không đủ số dư"','    gui.so_du = gui.so_du - so_tien','    nhan.so_du = nhan.so_du + so_tien','    return "THÀNH CÔNG"']},
+ ui:`<div class="row"><label>Gửi</label><select class="g"><option>1001</option><option>1002</option><option>1003</option></select><label>→ Nhận</label><select class="n"><option>1002</option><option>1003</option><option>1001</option></select></div>
+  <div class="row"><label>Số tiền</label><select class="amt"><option value="500000">0,5 tr</option><option value="1000000">1 tr</option><option value="1500000" selected>1,5 tr</option><option value="3000000">3 tr</option></select><button class="btn red" data-o="them">Gửi lệnh</button></div>
+  <div class="row"><button class="btn" data-o="lay">Xử lý 1 lệnh</button><button class="btn" data-o="het">Xử lý hết</button></div>
+  <div class="row"><button class="btn alt" data-o="mau">▶ Kịch bản mẫu</button><button class="btn alt" data-o="reset">Đặt lại</button></div>
+  <p class="note">Kịch bản mẫu: 4 lệnh vào hàng, lệnh L0003 bị từ chối vì TK 1003 không đủ tiền.</p>`,
+ init(){this.m={q:[],nm:null,cur:null,acc:TK3(),done:[],seq:0};},
+ draw(h){const X=i=>40+i*150,q=this.m.q,items=[],lines=[],c=h.c||{};
+  const nt=e=>`<b>${e.ma}</b><span>${e.gui} → ${e.nhan}</span><em>${tr(e.tien)}</em>`;
+  q.forEach((e,i)=>{items.push({k:e.k,x:X(i),y:70,w:120,h:70,c:'cell '+(c[e.k]||''),t:nt(e)});if(i<q.length-1)lines.push({x1:X(i)+120,y1:105,x2:X(i+1)-2,y2:105});});
+  if(this.m.nm){const e=this.m.nm,x=X(q.length);items.push({k:e.k,x,y:70,w:120,h:70,c:'cell new',t:nt(e),f:[980,70]});if(h.link&&q.length)lines.push({x1:X(q.length-1)+120,y1:105,x2:x-2,y2:105,c:'new'});}
+  const all=this.m.nm&&h.withNm?[...q,this.m.nm]:q;
+  if(!all.length){items.push({k:'dau',x:40,y:34,w:pw('dau = None'),h:22,c:'ptr grey',t:'dau = None'});items.push({k:'cuoi',x:150,y:34,w:pw('cuoi = None'),h:22,c:'ptr grey',t:'cuoi = None'});}
+  else{const di=h.dau??0,ci=h.cuoi??all.length-1;items.push({k:'dau',x:X(di),y:34,w:pw('dau'),h:22,c:'ptr dn red',t:'dau'});items.push({k:'cuoi',x:X(ci)+120-pw('cuoi'),y:34,w:pw('cuoi'),h:22,c:'ptr dn',t:'cuoi'});}
+  items.push({k:'lp',x:40,y:176,w:120,h:20,c:'lbl ttl',t:'Đang xử lý'});
+  if(this.m.cur){const e=this.m.cur;items.push({k:e.k,x:40,y:200,w:120,h:70,c:'cell '+(c[e.k]||'hl'),t:nt(e)});}
+  this.m.acc.forEach((a,i)=>items.push({k:'acc'+a.stk,x:200+i*172,y:200,w:160,h:70,c:'box '+(c['acc'+a.stk]||''),t:`<span>TK ${a.stk} · ${a.ten}</span><b>${vnd(a.du)}</b>`}));
+  items.push({k:'ld',x:730,y:166-150+150,w:200,h:20,c:'lbl ttl',t:'Đã xử lý'});
+  this.m.done.slice(-4).forEach((e,i)=>items.push({k:e.k,x:730,y:190+i*36,w:210,h:30,c:'chipi '+(e.ok?'ok':'act'),t:`<b>${e.ma}</b> ${e.ok?'✔ thành công':'✖ từ chối'}`}));
+  return{items,lines};},
+ bind(sim,sec){
+  const V=()=>({so_luong:sim.m.q.length,dau:sim.m.q[0]?.ma??'None',cuoi:sim.m.q.at(-1)?.ma??'None'});
+  const tk=s=>sim.m.acc.find(a=>a.stk===s);
+  const enq=(S,gui,nhan,tien)=>{const m=sim.m;if(m.q.length>=5){S({},'Demo chỉ hiện tối đa 5 lệnh đang chờ. Hãy xử lý bớt.',[],V());return;}
+   m.seq++;const e={k:nk('q'),ma:'L'+String(m.seq).padStart(4,'0'),gui,nhan,tien};m.nm=e;S.ck='them';
+   S({withNm:0},`Lệnh <b>${e.ma}</b>: ${gui} chuyển ${tr(tien)} cho ${nhan}. Tạo nút mới.`,1,V());
+   if(!m.q.length){S({withNm:1},'Hàng đang rỗng (<b>cuoi is None</b>) → dau và cuoi cùng trỏ vào nút mới.',[2,3,4],V());}
+   else{S({link:1},'Hàng có người: nối <b>cuoi.tiep = nut_moi</b> (mũi tên xanh).',[5,6],V());
+    S({link:1,withNm:1},'Dời con trỏ <b>cuoi</b> sang nút mới. Không cần duyệt cả hàng → O(1).',7,V());}
+   m.q.push(e);m.nm=null;};
+  const deq=S=>{const m=sim.m;S.ck='xuly';
+   if(!m.q.length){S({},'Hàng đợi rỗng: <b>lay()</b> trả về None, không có lệnh để xử lý.',[1,2,3],V());return false;}
+   const e=m.q[0];S({c:{[e.k]:'hl'}},`Lệnh ở <b>đầu hàng</b> là ${e.ma} (đến sớm nhất) → lấy ra trước.`,1,V());
+   m.q.shift();m.cur=e;S({},`<b>dau = dau.tiep</b>: ${e.ma} rời hàng đợi, các lệnh còn lại tiến lên.`,1,V());
+   const g=tk(e.gui),n=tk(e.nhan);
+   S({c:{['acc'+g.stk]:'hl'}},`Kiểm tra: số dư TK ${g.stk} là ${vnd(g.du)} so với ${vnd(e.tien)}.`,4,V());
+   if(g.du<e.tien){S({c:{[e.k]:'act',['acc'+g.stk]:'act'}},`<b>Không đủ số dư</b> → lệnh ${e.ma} bị TỪ CHỐI, tiền không đổi.`,5,V());e.ok=false;}
+   else{g.du-=e.tien;n.du+=e.tien;S({c:{[e.k]:'ok',['acc'+g.stk]:'act',['acc'+n.stk]:'ok'}},`Trừ ${tr(e.tien)} ở TK ${g.stk}, cộng vào TK ${n.stk}. Lệnh ${e.ma} <b>thành công</b>.`,[6,7,8],V());e.ok=true;}
+   m.cur=null;m.done.push(e);S({},`${e.ma} chuyển sang danh sách đã xử lý.`,[],V());return true;};
+  sim.reset=()=>{sim.init();const S=sim.rec('them');S({},'Ba tài khoản và một hàng đợi lệnh chuyển tiền đang rỗng. Gửi vài lệnh rồi xử lý.',[],V());sim.load(S.steps,false);};
+  sec.addEventListener('click',e=>{const o=e.target.dataset?.o;if(!o)return;let S=sim.rec('them');
+   if(o==='reset')return sim.reset();
+   if(o==='them'){const g=$('.g',sec).value,n=$('.n',sec).value;if(g===n){S({},'Không chuyển cho chính mình. Chọn tài khoản nhận khác.',[],V());}else enq(S,g,n,+$('.amt',sec).value);}
+   if(o==='lay')deq(S);
+   if(o==='het'){if(!sim.m.q.length)deq(S);while(sim.m.q.length)deq(S);}
+   if(o==='mau'){sim.init();S({},'Kịch bản mẫu: An 5 tr, Bình 2 tr, Chi 1 tr. Bốn lệnh lần lượt vào hàng.',[],V());
+    enq(S,'1001','1002',15e5);enq(S,'1003','1001',5e5);enq(S,'1003','1002',2e6);enq(S,'1002','1003',3e6);
+    while(sim.m.q.length)deq(S);S.ck='xuly';S({},'Xong: các lệnh được xử lý <b>đúng thứ tự gửi</b> (FIFO). L0003 bị từ chối vì TK 1003 chỉ còn 0,5 tr.',[],V());}
+   sim.load(S.steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   3b. QUẦY GIAO DỊCH – hàng đợi thường (FIFO) và hàng đợi ưu tiên (VIP)
+   ===================================================================== */
+const KHACH=['Dũng','Giang','Hà','Khoa','Lan','Minh','Nga','Phúc','Quân','Sơn','Tú','Vy'];
+makeSim({id:'quay',kind:'Cấu trúc dữ liệu 3b · Hàng đợi ưu tiên',title:'Quầy giao dịch · Hàng đợi thường và ưu tiên',
+ sub:'Khách lấy số và chờ tại quầy 1. Chế độ thường: ai đến trước được gọi trước (FIFO). Bật Hàng đợi ưu tiên: khách VIP lên đầu, khách cùng mức ưu tiên vẫn giữ thứ tự đến.',
+ card:'An, Bình, Chi (VIP) chờ ở quầy; bật ưu tiên để VIP lên trước.',bigo:['thường: O(1)','ưu tiên (heap thật): O(log n)'],
+ W:960,H:300,
+ code:{
+  them:['def khach_den(khach):','    hang.them(khach)            # vào CUỐI hàng (enqueue)'],
+  them_ut:['def khach_den_uu_tien(khach):','    i = 0','    while i < len(hang) and hang[i].vip >= khach.vip:','        i = i + 1               # đi qua người cùng/cao hơn mức','    hang.insert(i, khach)       # đứng sau họ, trước người thấp hơn'],
+  goi:['def goi_khach_tiep_theo():','    if len(hang) == 0:','        return "Không còn khách chờ"','    khach = hang.lay()          # lấy ở ĐẦU hàng (dequeue)','    return khach'],
+  bat:['# Bật ưu tiên: VIP lên trước, mỗi nhóm giữ thứ tự đến','vip = [k for k in hang if k.vip]','thuong = [k for k in hang if not k.vip]','hang = vip + thuong'],
+  tat:['# Tắt ưu tiên: xếp lại theo số thứ tự lúc lấy số','hang.sort(key=lambda k: k.so_thu_tu)']},
+ ui:`<div class="row"><label><input type="checkbox" class="cb-pri"> <b>Hàng đợi ưu tiên</b></label></div>
+  <div class="row"><label><input type="checkbox" class="cb-vip"> VIP</label><button class="btn" data-o="den">Khách đến</button><button class="btn red" data-o="goi">Gọi khách tiếp theo</button></div>
+  <div class="row"><button class="btn alt" data-o="reset">Đặt lại</button></div>
+  <p class="note">Ban đầu: An, Bình đến trước, Chi (VIP) đến sau cùng.</p>`,
+ init(){this.m={q:[{n:'An',v:false},{n:'Bình',v:false},{n:'Chi',v:true}].map((c,i)=>({k:nk('k'),n:c.n,v:c.v,t:i+1})),seq:3,served:null,done:[],pri:false,nm:null};},
+ draw(h){const m=this.m,items=[],lines=[],c=h.c||{},q=m.q,n=q.length+(m.nm&&h.slot!=null?1:0);
+  const st=Math.min(126,700/Math.max(n,1)),W=Math.min(112,st-14),X=i=>200+i*st;
+  const nt=e=>`<b>${e.n}</b><span>Số ${e.t}${e.v?' · ★ VIP':''}</span>`;
+  items.push({k:'lq',x:20,y:46,w:150,h:20,c:'lbl ttl',t:'Quầy 1'});
+  items.push({k:'qbox',x:16,y:70,w:150,h:84,c:'slot',z:0});
+  let order=q;if(m.nm&&h.slot!=null){order=[...q];order.splice(h.slot,0,m.nm);}
+  order.forEach((e,i)=>{items.push({k:e.k,x:X(i),y:80,w:W,h:64,c:'cell '+(e.v?'vip ':'')+(c[e.k]||(e===m.nm?'new':'')),t:nt(e),f:e===m.nm?[980,80]:null});
+   if(i<order.length-1)lines.push({x1:X(i)+W,y1:112,x2:X(i+1)-2,y2:112});});
+  if(m.nm&&h.slot==null)items.push({k:m.nm.k,x:X(q.length),y:190,w:W,h:64,c:'cell new '+(m.nm.v?'vip':''),t:nt(m.nm),f:[980,190]});
+  if(m.served)items.push({k:m.served.k,x:35,y:80,w:112,h:64,c:'cell ok '+(m.served.v?'vip':''),t:nt(m.served)});
+  if(order.length){items.push({k:'pd',x:X(0),y:44,w:pw('đầu'),h:22,c:'ptr dn red',t:'đầu'});items.push({k:'pc',x:X(order.length-1)+W-pw('cuối'),y:44,w:pw('cuối'),h:22,c:'ptr dn',t:'cuối'});}
+  items.push({k:'ls',x:Math.min(X(Math.max(order.length,1)-1)+W+12,900),y:100,w:60,h:24,c:'lbl',t:'← Lấy số'});
+  if(h.i!=null)items.push(ptr('pi',X(h.i)+W/2,152,'i','up gold'));
+  items.push({k:'mode',x:560,y:20,w:380,h:22,c:'lbl',t:m.pri?'Chế độ: HÀNG ĐỢI ƯU TIÊN (VIP trước)':'Chế độ: hàng đợi thường (FIFO)'});
+  items.push({k:'ld',x:20,y:206,w:200,h:20,c:'lbl ttl',t:'Đã phục vụ'});
+  m.done.slice(-6).forEach((e,i)=>items.push({k:'d'+e.k,x:20+i*150,y:232,w:140,h:30,c:'chipi',t:`<b>${e.n}</b> ${e.v?'★ VIP':''} · số ${e.t}`}));
+  return{items,lines};},
+ bind(sim,sec){
+  const pri=$('.cb-pri',sec),vip=$('.cb-vip',sec);
+  const V=()=>({'chế độ':sim.m.pri?'ưu tiên':'thường',len:sim.m.q.length,'đầu hàng':sim.m.q[0]?.n??'—','đang ở quầy':sim.m.served?.n??'—'});
+  const reorder=on=>{const m=sim.m,S=sim.rec(on?'bat':'tat');m.pri=on;
+   if(on){const vs=m.q.filter(e=>e.v);S({c:Object.fromEntries(vs.map(e=>[e.k,'hl']))},vs.length?`Bật <b>Hàng đợi ưu tiên</b>: tìm các khách VIP đang chờ (${vs.map(e=>e.n).join(', ')}).`:'Bật <b>Hàng đợi ưu tiên</b>: hiện chưa có khách VIP nào chờ.',[1,2],V());
+    m.q=[...vs,...m.q.filter(e=>!e.v)];S({c:Object.fromEntries(vs.map(e=>[e.k,'hl']))},'Khách VIP được <b>đẩy thẳng lên đầu hàng</b>. Trong mỗi nhóm, ai đến trước vẫn đứng trước.',3,V());}
+   else{S({},'Tắt ưu tiên: quay về hàng đợi thường.',0,V());m.q=[...m.q].sort((a,b)=>a.t-b.t);S({},'Xếp lại theo <b>số thứ tự</b> lúc lấy số: ai đến trước đứng trước (FIFO).',1,V());}
+   sim.load(S.steps);};
+  sim.reset=()=>{sim.init();pri.checked=false;vip.checked=false;const S=sim.rec('goi');S({},'Ba khách đang chờ: <b>An</b> đến đầu tiên, rồi Bình, cuối cùng là <b>Chi (VIP)</b>. Chế độ hàng đợi thường.',[],V());sim.load(S.steps,false);};
+  pri.addEventListener('change',()=>reorder(pri.checked));
+  sec.addEventListener('click',ev=>{const o=ev.target.dataset?.o;if(!o)return;if(o==='reset')return sim.reset();const m=sim.m;let S;
+   if(o==='den'){if(m.q.length>=7){S=sim.rec('them');S({},'Demo hiện tối đa 7 khách chờ. Hãy gọi bớt khách.',[],V());return sim.load(S.steps);}
+    m.seq++;const e={k:nk('k'),n:KHACH[(m.seq-4)%KHACH.length],v:vip.checked,t:m.seq};m.nm=e;
+    if(!m.pri||!e.v&&!m.q.length){S=sim.rec('them');S({},`<b>${e.n}</b> lấy số thứ tự ${e.t}${e.v?' (VIP)':''}.`,0,V());
+     S({slot:m.q.length},m.pri?`${e.n} vào <b>cuối hàng</b>.`:`Hàng đợi thường: ${e.n} vào <b>cuối hàng</b>${e.v?', dù là VIP':''}. Ai đến trước được phục vụ trước.`,1,V());}
+    else{S=sim.rec('them_ut');S({},`<b>${e.n}</b> lấy số ${e.t}${e.v?' (VIP)':' (khách thường)'}. Chế độ ưu tiên: tìm chỗ đứng.`,[0,1],V());
+     let i=0;while(i<m.q.length&&m.q[i].v>=e.v){S({i,c:{[m.q[i].k]:'hl'}},`${m.q[i].n} ${m.q[i].v?'là VIP':'là khách thường'}, mức ưu tiên ${m.q[i].v>=e.v?'cao hơn hoặc bằng':'thấp hơn'} ${e.n} → ${e.n} đứng sau.`,[2,3],V());i++;}
+     if(i<m.q.length)S({i,c:{[m.q[i].k]:'hl'}},`${m.q[i].n} là khách thường, mức thấp hơn ${e.n} → dừng ở vị trí ${i}.`,2,V());
+     S({slot:i},`Chèn ${e.n} vào vị trí ${i}: ${e.v?'đứng sau các VIP đến trước, trước khách thường':'cuối hàng'}.`,4,V());}
+    m.q.splice(m.q.length&&m.pri&&e.v?m.q.findIndex(x=>!x.v)<0?m.q.length:m.q.findIndex(x=>!x.v):m.q.length,0,e);m.nm=null;
+    S({c:{[e.k]:'new'}},`Hàng hiện tại: ${m.q.map(x=>x.n+(x.v?'★':'')).join(' → ')}.`,[],V());}
+   if(o==='goi'){S=sim.rec('goi');if(!m.q.length){S({},'Không còn khách chờ.',[1,2],V());return sim.load(S.steps);}
+    const e=m.q[0],vipBehind=m.q.slice(1).find(x=>x.v);
+    S({c:{[e.k]:'hl'}},m.pri?`Hàng đợi ưu tiên: người ở đầu là <b>${e.n}</b>${e.v?' (VIP)':''}.`:`Hàng đợi thường: người ở đầu là <b>${e.n}</b>, số ${e.t}.`,3,V());
+    if(m.served)m.done.push(m.served);m.q.shift();m.served=e;
+    S({},m.pri?`Mời <b>${e.n}</b> đến quầy 1.${e.v?' Khách VIP được phục vụ trước.':''}`:`Mời <b>${e.n}</b> đến quầy 1.${vipBehind&&!e.v?` Dù <b>${vipBehind.n} là VIP</b>, hệ thống vẫn gọi ${e.n} trước vì ${e.n} đến trước (FIFO).`:''}`,[3,4],V());}
+   sim.load(S.steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   4. NGĂN XẾP – hoàn tác nghiệp vụ (LIFO)
+   ===================================================================== */
+makeSim({id:'nganxep',kind:'Cấu trúc dữ liệu 4 · Ngăn xếp (LIFO)',title:'Ngăn xếp · Hoàn tác nghiệp vụ',
+ sub:'Mỗi nghiệp vụ nạp/rút được đẩy lên đỉnh ngăn xếp. Khi giao dịch viên bấm Hoàn tác, thao tác ở đỉnh (làm gần nhất) được lấy ra và làm ngược lại.',
+ card:'Push mỗi nghiệp vụ, Hoàn tác = pop ở đỉnh.',bigo:['push: O(1)','pop: O(1)','peek: O(1)'],
+ W:960,H:320,
+ code:{
+  lam:['def nap_tien(self, so_tk, so_tien):  # rút: tương tự','    tk.so_du = tk.so_du + so_tien','    ngan_xep_hoan_tac.append(("NAP", so_tien))  # PUSH'],
+  hoan:['def hoan_tac(self):','    if len(self.ngan_xep_hoan_tac) == 0:','        return "Không có thao tác để hoàn tác"','    thao_tac = self.ngan_xep_hoan_tac.pop() # POP','    if thao_tac[0] == "NAP":','        tk.so_du = tk.so_du - thao_tac[2]','    elif thao_tac[0] == "RUT":','        tk.so_du = tk.so_du + thao_tac[2]','    return "Đã hoàn tác"'],
+  xem:['thao_tac = self.ngan_xep_hoan_tac[-1]   # PEEK: chỉ xem đỉnh, không lấy ra']},
+ ui:`<div class="row"><label>Số tiền</label><select class="amt"><option value="500000">0,5 tr</option><option value="1000000" selected>1 tr</option><option value="2000000">2 tr</option><option value="5000000">5 tr</option></select></div>
+  <div class="row"><button class="btn" data-o="nap">Nạp tiền (push)</button><button class="btn" data-o="rut">Rút tiền (push)</button></div>
+  <div class="row"><button class="btn red" data-o="hoan">↶ Hoàn tác (pop)</button><button class="btn alt" data-o="xem">Xem đỉnh</button></div>
+  <div class="row"><button class="btn alt" data-o="mau">▶ Kịch bản mẫu</button><button class="btn alt" data-o="reset">Đặt lại</button></div>`,
+ init(){this.m={du:3e6,st:[],undone:[]};},
+ draw(h){const items=[],c=h.c||{},st=this.m.st,Y=i=>262-i*46;
+  const lines=[{x1:352,y1:20,x2:352,y2:306,c:'wall',na:1},{x1:668,y1:20,x2:668,y2:306,c:'wall',na:1},{x1:352,y1:306,x2:668,y2:306,c:'wall',na:1}];
+  items.push({k:'acc',x:30,y:100,w:280,h:110,c:'box big '+(c.acc||''),t:`<span>TK 1001 · Nguyễn An · số dư</span><b>${vnd(this.m.du)}</b>`});
+  st.forEach((e,i)=>items.push({k:e.k,x:362,y:Y(i),w:296,h:40,c:'cell '+(c[e.k]||''),t:`<b>${e.loai==='NAP'?'NẠP +':'RÚT −'}${vnd(e.tien)}</b>`,f:[362,-50]}));
+  if(h.lift){const e=h.lift;items.push({k:e.k,x:362,y:Math.max(Y(st.length)-10,-4),w:296,h:40,c:'cell act',t:`<b>${e.loai==='NAP'?'NẠP +':'RÚT −'}${vnd(e.tien)}</b>`});}
+  items.push(st.length?{k:'dinh',x:684,y:Y(st.length-1)+9,w:pw('đỉnh'),h:22,c:'ptr lf red',t:'đỉnh'}:{k:'dinh',x:684,y:273,w:pw('rỗng'),h:22,c:'ptr lf grey',t:'rỗng'});
+  items.push({k:'lu',x:760,y:10,w:180,h:20,c:'lbl ttl',t:'Đã hoàn tác'});
+  this.m.undone.slice(-7).reverse().forEach((e,i)=>items.push({k:e.k,x:760,y:36+i*36,w:180,h:30,c:'chipi',t:`↶ ${e.loai==='NAP'?'Nạp':'Rút'} ${tr(e.tien)}`}));
+  return{items,lines};},
+ bind(sim,sec){
+  const V=()=>({'len(ngan_xep)':sim.m.st.length,'đỉnh':sim.m.st.at(-1)?(sim.m.st.at(-1).loai+' '+tr(sim.m.st.at(-1).tien)):'—','số dư':vnd(sim.m.du)});
+  const op=(S,loai,tien)=>{const m=sim.m;S.ck='lam';
+   if(m.st.length>=6){S({},'Demo chỉ hiện 6 thao tác. Hãy hoàn tác bớt.',[],V());return;}
+   if(loai==='RUT'&&m.du<tien){S({c:{acc:'act'}},`Số dư ${vnd(m.du)} không đủ để rút ${vnd(tien)} → không thực hiện, không push.`,[],V());return;}
+   m.du+=loai==='NAP'?tien:-tien;S({c:{acc:loai==='NAP'?'ok':'act'}},`${loai==='NAP'?'Nạp':'Rút'} ${vnd(tien)}: số dư thành <b>${vnd(m.du)}</b>.`,1,V());
+   const e={k:nk('s'),loai,tien};m.st.push(e);S({c:{[e.k]:'new'}},`<b>PUSH</b>: ghi thao tác lên <b>đỉnh</b> ngăn xếp để có thể hoàn tác sau.`,2,V());};
+  const undo=S=>{const m=sim.m;S.ck='hoan';
+   if(!m.st.length){S({},'Ngăn xếp rỗng → "Không có thao tác để hoàn tác".',[1,2],V());return;}
+   const e=m.st.at(-1);S({c:{[e.k]:'hl'}},`Thao tác ở <b>đỉnh</b> là thao tác làm <b>gần nhất</b>: ${e.loai==='NAP'?'Nạp':'Rút'} ${vnd(e.tien)}.`,1,V());
+   m.st.pop();S({lift:e},'<b>POP</b>: lấy thao tác ở đỉnh ra. Các thao tác bên dưới giữ nguyên.',3,V());
+   m.du+=e.loai==='NAP'?-e.tien:e.tien;m.undone.push(e);
+   S({c:{acc:'hl'}},`Làm ngược lại: ${e.loai==='NAP'?'trừ':'cộng'} ${vnd(e.tien)} → số dư <b>${vnd(m.du)}</b>.`,e.loai==='NAP'?[4,5]:[6,7],V());};
+  sim.reset=()=>{sim.init();const S=sim.rec('lam');S({},'TK 1001 có 3 tr. Ngăn xếp hoàn tác đang rỗng.',[],V());sim.load(S.steps,false);};
+  sec.addEventListener('click',ev=>{const o=ev.target.dataset?.o;if(!o)return;const S=sim.rec('lam'),t=+$('.amt',sec).value;
+   if(o==='reset')return sim.reset();
+   if(o==='nap'||o==='rut')op(S,o==='nap'?'NAP':'RUT',t);
+   if(o==='hoan')undo(S);
+   if(o==='xem'){S.ck='xem';const e=sim.m.st.at(-1);S(e?{c:{[e.k]:'hl'}}:{},e?`<b>PEEK</b>: đỉnh là ${e.loai==='NAP'?'Nạp':'Rút'} ${vnd(e.tien)}. Chỉ xem, không lấy ra.`:'Ngăn xếp rỗng, không có gì để xem.',0,V());}
+   if(o==='mau'){sim.init();S({},'Kịch bản: Nạp 1 tr, Rút 0,5 tr, Nạp 2 tr, rồi Hoàn tác 2 lần.',[],V());
+    op(S,'NAP',1e6);op(S,'RUT',5e5);op(S,'NAP',2e6);undo(S);undo(S);
+    S.ck='hoan';S({},'Hoàn tác theo thứ tự <b>ngược</b> với lúc làm: Nạp 2 tr bị hủy trước, rồi đến Rút 0,5 tr (LIFO).',[],V());}
+   sim.load(S.steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   5. BẢNG BĂM – chỉ mục số tài khoản (chi_muc)
+   ===================================================================== */
+const M=7;
+makeSim({id:'bam',kind:'Cấu trúc dữ liệu 5 · Bảng băm',title:'Bảng băm · Chỉ mục số tài khoản',
+ sub:'Hàm băm biến số tài khoản thành số thứ tự ô, nên tra cứu nhảy thẳng vào đúng ô thay vì duyệt cả danh sách. Hai tài khoản trùng ô được nối thành chuỗi.',
+ card:'so_tk % 7 cho ra ô; trùng ô thì nối chuỗi.',bigo:['thêm: O(1) trung bình','tra cứu: O(1) trung bình'],
+ W:960,H:330,
+ code:{bam:['def bam(so_tk):','    return so_tk % 7          # hàm băm → ô 0..6','','o = bam(so_tk)','for tk in bang[o]:                # chỉ duyệt chuỗi ở ô o','    if tk.so_tk == so_tk:','        return tk                 # tìm thấy (hoặc báo trùng)','bang[o].append(tk_moi)            # thêm vào cuối chuỗi']},
+ ui:`<div class="row"><label>Số TK</label><input class="stk" inputmode="numeric" value="1015"></div>
+  <div class="row"><button class="btn red" data-o="them">Thêm vào chỉ mục</button><button class="btn" data-o="tim">Tra cứu</button></div>
+  <div class="row"><button class="btn alt" data-o="ngau">Thêm số ngẫu nhiên</button><button class="btn alt" data-o="reset">Đặt lại</button></div>
+  <p class="note">Python dict thật dùng cách "dò địa chỉ mở"; ở đây minh họa bằng nối chuỗi cho dễ thấy. Mỗi ô tối đa 4 phần tử trong demo.</p>`,
+ init(){this.m={b:Array.from({length:M},()=>[])};[1001,1008,1012,1020,1033,1004].forEach(s=>this.m.b[s%M].push({k:nk('h'),stk:s,ten:pick(NAMES)}));},
+ draw(h){const items=[],lines=[],c=h.c||{},Y=i=>18+i*44,X=j=>160+j*128;
+  this.m.b.forEach((ch,i)=>{items.push({k:'b'+i,x:30,y:Y(i),w:84,h:36,c:'cell '+(h.bk===i?'hl':''),t:`<b>[${i}]</b>`});
+   if(ch.length)lines.push({x1:114,y1:Y(i)+18,x2:X(0)-2,y2:Y(i)+18,c:h.bk===i?'hl':''});
+   ch.forEach((e,j)=>{items.push({k:e.k,x:X(j),y:Y(i),w:112,h:36,c:'cell '+(c[e.k]||''),t:`<b>${e.stk}</b>`,f:[X(j),Y(i)-40]});if(j<ch.length-1)lines.push({x1:X(j)+112,y1:Y(i)+18,x2:X(j+1)-2,y2:Y(i)+18});});});
+  if(h.calc!=null)items.push({k:'calc',x:700,y:18,w:240,h:120,c:'calc',t:`<span>bam(${h.calc})</span><b>${h.calc} % 7 = ${h.calc%M}</b><span>→ vào ô [${h.calc%M}]</span>`});
+  return{items,lines};},
+ bind(sim,sec){
+  const n=()=>sim.m.b.reduce((s,c)=>s+c.length,0);
+  const run=(stk,them)=>{const S=sim.rec('bam');const o=stk%M,ch=sim.m.b[o];let ss=0;const V=x=>Object.assign({so_tk:stk,o,'số lần so sánh':ss,'tổng TK':n()},x);
+   S({calc:stk},`Tính hàm băm: <b>${stk} % 7 = ${o}</b>. Không cần nhìn các ô khác.`,[0,1,3],V());
+   S({calc:stk,bk:o},`Nhảy thẳng tới ô <b>[${o}]</b>. Ô này có ${ch.length} tài khoản trong chuỗi.`,3,V());
+   for(const e of ch){ss++;
+    if(e.stk===stk){S({calc:stk,bk:o,c:{[e.k]:them?'act':'ok'}},them?`${stk} đã có trong chỉ mục → <b>báo trùng</b>, không thêm.`:`So sánh ${e.stk} = ${stk} → <b>tìm thấy</b> sau ${ss} lần so sánh (duyệt mảng có thể mất tới ${n()} lần).`,[5,6],V());return S;}
+    S({calc:stk,bk:o,c:{[e.k]:'hl'}},`So sánh ${e.stk} với ${stk}: khác, xem phần tử tiếp theo trong chuỗi.`,[4,5],V());}
+   if(!them){S({calc:stk,bk:o},`Hết chuỗi ở ô [${o}] → <b>không có</b> tài khoản ${stk}. Chỉ tốn ${ss} lần so sánh.`,4,V());return S;}
+   if(ch.length>=4){S({calc:stk,bk:o},'Chuỗi ở ô này đã dài 4 (giới hạn demo). Bảng thật sẽ tăng số ô và băm lại.',[],V());return S;}
+   const e={k:nk('h'),stk,ten:pick(NAMES)};ch.push(e);
+   S({calc:stk,bk:o,c:{[e.k]:'new'}},ss?`Ô [${o}] đã có người (<b>đụng độ</b>) → nối ${stk} vào cuối chuỗi.`:`Ô [${o}] trống → đặt ${stk} vào.`,7,V());return S;};
+  sim.reset=()=>{sim.init();const S=sim.rec('bam');S({},'Chỉ mục có 7 ô. Mỗi tài khoản nằm ở ô <b>so_tk % 7</b>.',[],{'tổng TK':n(),'số ô':M});sim.load(S.steps,false);};
+  sec.addEventListener('click',ev=>{const o=ev.target.dataset?.o;if(!o)return;if(o==='reset')return sim.reset();
+   let stk=parseInt($('.stk',sec).value,10);
+   if(o==='ngau'){stk=rnd(1000,1099);$('.stk',sec).value=stk;}
+   if(!(stk>=0&&stk<1e7)){const S=sim.rec('bam');S({},'Nhập số tài khoản là số nguyên dương.',[],{});return sim.load(S.steps);}
+   sim.load(run(stk,o!=='tim').steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   5b. ĐỒ THỊ – chống rửa tiền (BFS, DFS) và tuyến thanh toán phí thấp nhất (Dijkstra)
+   ===================================================================== */
+const GML={V:{A:[.12,.5],B:[.36,.12],C:[.36,.88],D:[.6,.5],E:[.88,.12],F:[.88,.88]},E:[['A','B',300],['A','C',120],['B','D',290],['C','D',115],['D','E',280],['E','A',270],['D','F',40]],dir:true,u:'tr'};
+const GFE={V:{A:[.05,.5],B:[.33,.1],C:[.33,.9],D:[.6,.5],E:[.88,.1],F:[.88,.9]},E:[['A','B',5],['A','C',2],['C','B',1],['B','D',4],['C','D',7],['D','E',3],['B','E',9],['E','F',2],['D','F',6],['C','F',12]],dir:false,u:'k'};
+const NHN={A:'NH An Bình',B:'NH Bắc Á',C:'NH Cửu Long',D:'NH Đông Á',E:'NH Đại Dương',F:'NH Phương Nam'};
+makeSim({id:'dothi',kind:'Cấu trúc dữ liệu 6 · Đồ thị',title:'Đồ thị · Chống rửa tiền và tuyến thanh toán',
+ sub:'Đỉnh là tài khoản hoặc ngân hàng, cạnh là một lần chuyển tiền hoặc một tuyến thanh toán. BFS truy vết tiền đi đâu, DFS tìm vòng tiền quay về chủ cũ, Dijkstra tìm tuyến thanh toán liên ngân hàng có phí thấp nhất.',
+ card:'Truy vết (BFS), vòng tiền (DFS), tuyến phí thấp nhất (Dijkstra).',bigo:['BFS, DFS: O(V + E)','Dijkstra (bản đơn giản): O(V²)'],
+ W:960,H:330,
+ code:{
+  bfs:['buoc = {nguon: 0}','q = [nguon]                       # hàng đợi','while q:','    u = q.pop(0)                  # lấy ở ĐẦU','    if buoc[u] == k: continue     # đủ k bước','    for v in ke[u]:','        if v not in buoc:','            buoc[v] = buoc[u] + 1','            q.append(v)           # vào CUỐI'],
+  dfs:['def dfs(u):','    mau[u] = XAM                  # đang thăm','    for v in ke[u]:','        if mau[v] == XAM:         # quay về đỉnh đang thăm','            return "VÒNG TIỀN"','        if mau[v] == TRANG:','            dfs(v)','    mau[u] = DEN                  # thăm xong'],
+  dij:['phi = {v: VO_CUC for v in dinh}; phi[nguon] = 0','da_chot = []','while len(da_chot) < len(dinh):','    u = đỉnh chưa chốt có phi nhỏ nhất','    da_chot.append(u)             # phí tới u đã chắc chắn','    for v, p in ke[u]:','        if phi[u] + p < phi[v]:','            phi[v] = phi[u] + p   # tìm được đường rẻ hơn','            truoc[v] = u']},
+ ui:`<div class="row"><label>Từ</label><select class="src"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
+   <label>trong</label><select class="kk"><option value="1">1 bước</option><option value="2" selected>2 bước</option><option value="3">3 bước</option></select></div>
+  <div class="row"><button class="btn" data-o="bfs">Truy vết (BFS)</button><button class="btn red" data-o="dfs">Tìm vòng tiền (DFS)</button></div>
+  <div class="row"><label>Tuyến từ A đến</label><select class="dst"><option>F</option><option>E</option><option>D</option><option>B</option></select><button class="btn" data-o="dij">Tuyến phí thấp nhất (Dijkstra)</button></div>
+  <p class="note">BFS, DFS dùng mạng chuyển tiền (số trên mũi tên là triệu đồng). Dijkstra dùng mạng tuyến thanh toán giữa 6 ngân hàng (số trên cạnh là phí, nghìn đồng).</p>`,
+ init(){this.m={g:GML};},
+ draw(h){const G=this.m.g,items=[],lines=[],c=h.c||{},e=h.e||{},P=k=>[40+G.V[k][0]*600,26+G.V[k][1]*250];
+  G.E.forEach(([a,b,w])=>{const [x1,y1]=P(a),[x2,y2]=P(b),d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d,cl=e[a+b]||e[b+a]||'';
+   lines.push({x1:x1+ux*25,y1:y1+uy*25,x2:x2-ux*27,y2:y2-uy*27,c:cl,na:!G.dir});
+   items.push({k:'w'+a+b,x:(x1+x2)/2+uy*14-26,y:(y1+y2)/2-ux*14-10,w:52,h:20,c:'lbl gw',t:w+G.u});});
+  Object.keys(G.V).forEach(k=>{const [x,y]=P(k);items.push({k:'n'+k,x:x-23,y:y-23,w:46,h:46,c:'cell gn '+(c[k]||''),t:`<b>${k}</b>`});
+   if(h.d&&k in h.d)items.push({k:'d'+k,x:x-36,y:y+25,w:72,h:18,c:'lbl gd',t:h.d[k]});});
+  items.push({k:'qt',x:690,y:8,w:260,h:22,c:'lbl ttl',t:h.title||''});
+  (h.list||[]).forEach((r,i)=>items.push({k:'q'+r[0],x:700,y:36+i*36,w:250,h:30,c:'chipi '+(r[2]||''),t:`<b>${r[0]}</b> ${r[1]||''}`,f:[980,36+i*36]}));
+  return{items,lines};},
+ bind(sim,sec){
+  const ADJ=G=>{const a={};Object.keys(G.V).forEach(k=>a[k]=[]);G.E.forEach(([x,y,w])=>{a[x].push([y,w]);if(!G.dir)a[y].push([x,w]);});return a;};
+  sim.reset=()=>{sim.init();const S=sim.rec('bfs');S({},'Mạng chuyển tiền giữa 6 tài khoản A–F. Chọn một thuật toán ở bên phải.',[],{V:6,E:7});sim.load(S.steps,false);};
+  sec.addEventListener('click',ev=>{const o=ev.target.dataset?.o;if(!o)return;let S;
+   if(o==='bfs'){sim.m.g=GML;S=sim.rec('bfs');const A=ADJ(GML),src=$('.src',sec).value,k=+$('.kk',sec).value,d={[src]:0},q=[src],c={[src]:'act'},e={};
+    const dd=()=>Object.fromEntries(Object.entries(d).map(([v,x])=>[v,x+' bước']));const ti='Hàng đợi q (BFS)',L=()=>q.map(v=>[v,`· cách ${src} ${d[v]} bước`]);
+    const V=()=>({nguon:src,k,q:'['+q.join(', ')+']'});
+    S({c:{...c},d:dd(),title:ti,list:L()},`Truy vết tiền từ <b>${src}</b> trong ${k} bước: cho ${src} vào hàng đợi.`,[0,1],V());
+    while(q.length){const u=q.shift();if(c[u]!=='act')c[u]='ok';
+     S({c:{...c,[u]:'hl'},d:dd(),e:{...e},title:ti,list:L()},`Lấy <b>${u}</b> ở <b>đầu</b> hàng đợi (cách nguồn ${d[u]} bước).`,3,V());
+     if(d[u]===k){S({c:{...c,[u]:'hl'},d:dd(),e:{...e},title:ti,list:L()},`${u} đã đủ ${k} bước → không đi tiếp từ ${u}.`,4,V());continue;}
+     for(const [v] of A[u]){if(v in d){S({c:{...c,[u]:'hl'},d:dd(),e:{...e,[u+v]:'new'},title:ti,list:L()},`${u} → ${v}: ${v} đã được ghi nhận, bỏ qua.`,[5,6],V());continue;}
+      d[v]=d[u]+1;q.push(v);e[u+v]='hl';c[v]='new';S({c:{...c,[u]:'hl'},d:dd(),e:{...e},title:ti,list:L()},`${u} → <b>${v}</b>: tiền tới ${v} sau ${d[v]} bước, cho ${v} vào <b>cuối</b> hàng đợi.`,[7,8],V());}}
+    S({c,d:dd(),e,title:ti,list:[]},`Xong: từ ${src} tiền đi tới `+(Object.keys(d).filter(v=>v!==src).map(v=>`<b>${v}</b> (${d[v]} bước)`).join(', ')||'không đâu')+'. Mỗi đỉnh, mỗi cạnh xét 1 lần → <b>O(V + E)</b>.',[],V());}
+   if(o==='dfs'){sim.m.g=GML;S=sim.rec('dfs');const A=ADJ(GML),mau={},cha={},c={},e={},path=[];let cyc=null;const ti='Đang thăm (đệ quy)';
+    const L=()=>path.map(v=>[v,'· đang thăm']),V=()=>({'đang thăm':path.join(' → ')||'—'});
+    const dfs=u=>{mau[u]=1;c[u]='hl';path.push(u);S({c:{...c},e:{...e},title:ti,list:L()},`Thăm <b>${u}</b>: tô vàng (đang thăm).`,1,V());
+     for(const [v] of A[u]){if(cyc)return;S({c:{...c},e:{...e,[u+v]:'new'},title:ti,list:L()},`Xét mũi tên ${u} → ${v}.`,2,V());
+      if(mau[v]===1){const p=[];let x=u;while(x!==v){p.push(x);x=cha[x];}cyc=[v,...p.reverse(),v];const ce={},cc={};
+       for(let i=0;i<cyc.length-1;i++){ce[cyc[i]+cyc[i+1]]='hl';cc[cyc[i]]='act';}
+       S({c:{...c,...cc},e:{...e,...ce},title:ti,list:L()},`${v} đang được thăm mà lại quay về → <b>vòng tiền ${cyc.join(' → ')}</b>: tiền về lại chủ cũ qua tài khoản trung gian, dấu hiệu rửa tiền.`,[3,4],V());return;}
+      if(!mau[v]){cha[v]=u;e[u+v]='hl';dfs(v);if(cyc)return;}}
+     mau[u]=2;c[u]='ok';path.pop();S({c:{...c},e:{...e},title:ti,list:L()},`${u} thăm xong (tô xanh).`,7,V());};
+    for(const u of Object.keys(GML.V)){if(!mau[u]&&!cyc)dfs(u);}
+    if(!cyc)S({c,e,title:ti,list:[]},'Không phát hiện vòng tiền.',[],V());}
+   if(o==='dij'){sim.m.g=GFE;S=sim.rec('dij');const A=ADJ(GFE),ks=Object.keys(GFE.V),src='A',dst=$('.dst',sec).value,phi={},tr={},chot=[];ks.forEach(k=>phi[k]=Infinity);phi[src]=0;
+    const f=v=>phi[v]===Infinity?'∞':phi[v]+'k',dd=()=>Object.fromEntries(ks.map(v=>[v,'phí '+f(v)]));
+    const C=x=>Object.assign(Object.fromEntries(chot.map(v=>[v,'ok'])),x||{}),ti='Bảng phí tạm (k = nghìn đ)';
+    const L=()=>ks.map(v=>[v,`${NHN[v]} · ${f(v)}${chot.includes(v)?' ✔':''}`,chot.includes(v)?'ok':'']);
+    const V=x=>Object.assign({'đã chốt':chot.join(', ')||'—'},x);
+    S({d:dd(),title:ti,list:L()},`Tìm tuyến chuyển tiền từ <b>${NHN[src]} (A)</b> tới <b>${NHN[dst]} (${dst})</b> với tổng phí thấp nhất. Ban đầu phí tới A = 0, các ngân hàng khác = ∞.`,[0,1],V());
+    while(chot.length<ks.length){let u=null;ks.forEach(v=>{if(!chot.includes(v)&&(u===null||phi[v]<phi[u]))u=v;});
+     S({c:C({[u]:'hl'}),d:dd(),title:ti,list:L()},`Trong các ngân hàng chưa chốt, <b>${u}</b> có phí nhỏ nhất (${f(u)}).`,[2,3],V({u}));
+     chot.push(u);S({c:C({[u]:'hl'}),d:dd(),title:ti,list:L()},`<b>Chốt ${u}</b>: không còn đường nào tới ${u} rẻ hơn ${f(u)}.`,4,V({u}));
+     for(const [v,p] of A[u]){if(chot.includes(v))continue;
+      if(phi[u]+p<phi[v]){const old=f(v);phi[v]=phi[u]+p;tr[v]=u;S({c:C({[u]:'hl',[v]:'new'}),d:dd(),e:{[u+v]:'hl'},title:ti,list:L()},`Đi ${u} → ${v} tốn ${f(u)} + ${p}k = <b>${phi[v]}k</b> &lt; ${old} → cập nhật phí tới ${v}.`,[5,6,7,8],V({u,v}));}
+      else S({c:C({[u]:'hl'}),d:dd(),e:{[u+v]:'new'},title:ti,list:L()},`Đi ${u} → ${v} tốn ${phi[u]+p}k, không rẻ hơn ${f(v)} → giữ nguyên.`,[5,6],V({u,v}));}}
+    const pth=[dst];while(pth[0]!==src)pth.unshift(tr[pth[0]]);const pe={};for(let i=0;i<pth.length-1;i++)pe[pth[i]+pth[i+1]]='hl';
+    S({c:Object.fromEntries(pth.map(v=>[v,'act'])),d:dd(),e:pe,title:ti,list:L()},`Tuyến phí thấp nhất A → ${dst}: <b>${pth.join(' → ')}</b>, tổng phí <b>${phi[dst]} nghìn đồng</b>. Đi thẳng nhiều khi không phải rẻ nhất.`,[],V({'tổng phí':phi[dst]+'k'}));}
+   sim.load(S.steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   6. TÌM KIẾM – tuần tự vs nhị phân
+   ===================================================================== */
+makeSim({id:'timkiem',kind:'Thuật toán 1 · Tìm kiếm',title:'Tìm kiếm · Tuần tự và nhị phân',
+ sub:'Tra cứu số tài khoản trong danh sách 15 tài khoản đã sắp theo số TK. Tuần tự xem từng ô; nhị phân mỗi lần so sánh bỏ đi một nửa.',
+ card:'So số lần so sánh: duyệt từng ô vs chia đôi.',bigo:['tuần tự: O(n)','nhị phân: O(log n)'],
+ W:960,H:430,
+ code:{
+  tt:['def tim_tuan_tu(ds, so_tk):','    so_lan = 0','    for tk in ds:','        so_lan = so_lan + 1','        if tk.so_tk == so_tk:','            return tk, so_lan','    return None, so_lan'],
+  np:['def tim_nhi_phan(ds_da_sap, so_tk):','    trai = 0','    phai = len(ds_da_sap) - 1','    so_lan = 0','    while trai <= phai:','        giua = (trai + phai) // 2','        so_lan = so_lan + 1','        if ds_da_sap[giua].so_tk == so_tk:','            return ds_da_sap[giua], so_lan','        elif ds_da_sap[giua].so_tk < so_tk:','            trai = giua + 1          # bỏ nửa trái','        else:','            phai = giua - 1          # bỏ nửa phải','    return None, so_lan']},
+ ui:`<div class="row"><label>Tìm số TK</label><select class="tg"></select></div>
+  <div class="row"><button class="btn" data-o="tt">Tìm tuần tự</button><button class="btn red" data-o="np">Tìm nhị phân</button></div>
+  <div class="row"><button class="btn alt" data-o="moi">Dãy mới</button></div>`,
+ extra:`<table class="cmp"><thead><tr><th>Lần chạy</th><th>Số TK</th><th>Số lần so sánh</th></tr></thead><tbody class="hist"><tr><td colspan="3">Chưa chạy</td></tr></tbody></table>`,
+ init(){const s=new Set();while(s.size<15)s.add(rnd(1001,1099));this.m={a:[...s].sort((x,y)=>x-y).map(v=>({k:nk('t'),stk:v})),hist:[]};},
+ draw(h){const X=i=>24+i*62,items=[],c=h.c||{};
+  this.m.a.forEach((e,i)=>{const out=h.lo!=null&&(i<h.lo||i>h.hi);items.push({k:e.k,x:X(i),y:110,w:54,h:60,c:'cell '+(c[e.k]||'')+(out?' dim':''),t:`<b>${e.stk}</b>`});
+   items.push({k:'ix'+i,x:X(i),y:176,w:54,h:18,c:'lbl',t:`[${i}]`});});
+  const P=(n,i,y,cl)=>{if(i<0||i>14)return;items.push(ptr('p'+n,X(i)+27,y,n,'dn '+cl));};
+  if(h.i!=null)P('i',h.i,80,'gold');
+  if(h.lo!=null&&h.lo<=h.hi){if(h.lo===h.hi){items.push(ptr('ptrai',X(h.lo)+27-24,48,'trai','dn'));items.push(ptr('pphai',X(h.hi)+27+24,48,'phai','dn'));}else{P('trai',h.lo,48,'');P('phai',h.hi,48,'');}}
+  if(h.g!=null)P('giua',h.g,80,'gold');
+  /* cây quyết định của tìm kiếm nhị phân: mỗi nút là một vị trí giua có thể xét */
+  const lines=[],path=h.path||[],bin=h.bin;
+  if(!bin)return{items,H:230};
+  items.push({k:'tt',x:24,y:200,w:900,h:20,c:'lbl ttl',t:'Cây quyết định: gốc là ô giữa, nhỏ hơn đi trái, lớn hơn đi phải. Mỗi lần so sánh đi xuống 1 tầng (tối đa 4 tầng cho 15 ô).'});
+  const nodeY=d=>232+d*50;
+  const build=(lo,hi,d,par)=>{if(lo>hi)return;const m=(lo+hi)>>1,e=this.m.a[m],cx=X(m)+27,y=nodeY(d);
+   const on=path.includes(m),cur=h.g===m,out=h.lo!=null&&(m<h.lo||m>h.hi)&&!on;
+   if(par)lines.push({x1:par[0],y1:par[1]+28,x2:cx,y2:y,c:on?'hl':'',na:1});
+   items.push({k:'bt'+m,x:X(m),y,w:54,h:28,c:'cell tn '+(cur?(c[e.k]||'hl'):on?'act':'')+(out?' dim':''),t:`<b>${e.stk}</b>`});
+   build(lo,m-1,d+1,[cx,y]);build(m+1,hi,d+1,[cx,y]);};
+  build(0,this.m.a.length-1,0,null);
+  return{items,lines,H:430};},
+ bind(sim,sec){
+  const sel=$('.tg',sec);
+  const fill=()=>{const a=sim.m.a;sel.innerHTML=a.map(e=>`<option>${e.stk}</option>`).join('')+'<option value="1100">1100 (không có)</option>';sel.value=a[11].stk;};
+  const hist=()=>{$('.hist',sec).innerHTML=sim.m.hist.slice(-6).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')||'<tr><td colspan="3">Chưa chạy</td></tr>';};
+  sim.reset=()=>{sim.init();fill();hist();const S=sim.rec('np');S({},'15 tài khoản đã <b>sắp tăng dần</b> theo số TK (nhị phân bắt buộc phải có điều này). Chọn số cần tìm.',[],{n:15});sim.load(S.steps,false);};
+  sec.addEventListener('click',ev=>{const o=ev.target.dataset?.o;if(!o)return;if(o==='moi')return sim.reset();
+   const a=sim.m.a,x=+sel.value;let so=0,S;
+   if(o==='tt'){S=sim.rec('tt');S({},`Tìm <b>${x}</b> bằng cách xem lần lượt từ đầu.`,[0,1],{so_tk:x,so_lan:0});
+    let f=-1;for(let i=0;i<a.length;i++){so++;
+     if(a[i].stk===x){S({i,c:{[a[i].k]:'ok'}},`a[${i}] = ${x} → <b>tìm thấy</b> sau <b>${so}</b> lần so sánh.`,[4,5],{so_tk:x,i,so_lan:so});f=i;break;}
+     S({i,c:{[a[i].k]:'hl'}},`So sánh a[${i}] = ${a[i].stk} với ${x}: khác → xem ô tiếp.`,[2,3,4],{so_tk:x,i,so_lan:so});}
+    if(f<0)S({},`Đã xem hết 15 ô, không có ${x}. Tốn <b>${so}</b> lần so sánh.`,6,{so_tk:x,so_lan:so});
+    sim.m.hist.push(['Tuần tự',x,so]);}
+   if(o==='np'){S=sim.rec('np');let lo=0,hi=a.length-1;const path=[];S({bin:1,path:[...path],lo,hi},`Tìm <b>${x}</b>. Vùng tìm ban đầu là cả mảng: trai = 0, phai = ${hi}.`,[1,2,3],{so_tk:x,trai:lo,phai:hi,so_lan:0});
+    let f=-1;while(lo<=hi){const g=(lo+hi)>>1;so++;path.push(g);
+     S({bin:1,path:[...path],lo,hi,g,c:{[a[g].k]:'hl'}},`giua = (${lo} + ${hi}) // 2 = <b>${g}</b>. So sánh a[${g}] = ${a[g].stk} với ${x}.`,[4,5,6,7],{so_tk:x,trai:lo,phai:hi,giua:g,so_lan:so});
+     if(a[g].stk===x){S({bin:1,path:[...path],lo,hi,g,c:{[a[g].k]:'ok'}},`Bằng nhau → <b>tìm thấy</b> chỉ sau <b>${so}</b> lần so sánh.`,8,{so_tk:x,trai:lo,phai:hi,giua:g,so_lan:so});f=g;break;}
+     if(a[g].stk<x){lo=g+1;S({bin:1,path:[...path],lo,hi,g},`${a[g].stk} &lt; ${x} → số cần tìm nằm bên phải. <b>Bỏ nửa trái</b>: trai = ${lo}.`,[9,10],{so_tk:x,trai:lo,phai:hi,giua:g,so_lan:so});}
+     else{hi=g-1;S({bin:1,path:[...path],lo,hi,g},`${a[g].stk} &gt; ${x} → số cần tìm nằm bên trái. <b>Bỏ nửa phải</b>: phai = ${hi}.`,[11,12],{so_tk:x,trai:lo,phai:hi,giua:g,so_lan:so});}}
+    if(f<0)S({bin:1,path:[...path],lo:0,hi:-1},`trai &gt; phai: vùng tìm rỗng → không có ${x}. Chỉ tốn <b>${so}</b> lần (tối đa ⌈log₂16⌉ = 4).`,13,{so_tk:x,trai:lo,phai:hi,so_lan:so});
+    sim.m.hist.push(['Nhị phân',x,so]);}
+   hist();sim.load(S.steps);});
+  sim.reset();}
+});
+
+/* =====================================================================
+   9. BIG-O – so sánh số bước khi số tài khoản n tăng
+   ===================================================================== */
+const NS=[10,100,1000,1e4,1e5,1e6,1e7];
+const NLB={10:'10 tài khoản (một phòng giao dịch nhỏ)',100:'100 tài khoản',1000:'1.000 tài khoản (một chi nhánh)',1e4:'10.000 tài khoản',1e5:'100.000 tài khoản',1e6:'1 triệu tài khoản (một ngân hàng vừa)',1e7:'10 triệu tài khoản (một ngân hàng lớn)'};
+const CX=[['O(1)',n=>1,'Lấy số dư a[i], push/pop, enqueue/dequeue, thêm đầu DSLK',[0,1]],
+ ['O(log n)',n=>Math.ceil(Math.log2(n)),'Tìm nhị phân số tài khoản, tìm trên cây cân bằng',[2,3]],
+ ['O(n)',n=>n,'Tìm tuần tự, duyệt sao kê, chèn/xóa giữa mảng',[4,5]],
+ ['O(n log n)',n=>Math.round(n*Math.log2(n)),'Sắp xếp trộn, sắp xếp nhanh',[6,7]],
+ ['O(n²)',n=>n*n,'Sắp xếp nổi bọt, sắp xếp chèn',[8,9,10]]];
+const nfmt=v=>v>=1e12?(v/1e12).toLocaleString('vi-VN',{maximumFractionDigits:1})+' nghìn tỷ':v>=1e9?(v/1e9).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tỷ':Math.round(v).toLocaleString('vi-VN');
+const tfmt=v=>{const s=v/1e6;if(s<1e-3)return'dưới 1 ms';if(s<1)return Math.round(s*1000)+' ms';if(s<60)return s.toLocaleString('vi-VN',{maximumFractionDigits:1})+' giây';if(s<3600)return Math.round(s/60)+' phút';if(s<86400)return(s/3600).toLocaleString('vi-VN',{maximumFractionDigits:1})+' giờ';if(s<86400*365)return Math.round(s/86400)+' ngày';return Math.round(s/86400/365).toLocaleString('vi-VN')+' năm';};
+makeSim({id:'bigo',first:1,kind:'Tổng hợp · Độ phức tạp',title:'Big-O · Số bước khi ngân hàng lớn dần',
+ sub:'n là số tài khoản. Mỗi thanh là số bước máy phải làm, giả sử 1 bước mất 1 micro giây. Thang đo là thang log: mỗi vạch gấp 10 lần vạch trước.',
+ card:'Kéo n từ 10 đến 10 triệu, xem O(n²) bùng nổ.',bigo:['O(1) < O(log n) < O(n) < O(n log n) < O(n²)'],
+ W:960,H:330,
+ code:{bo:['# O(1): tính thẳng ra ô, không phụ thuộc n','so_du = a[i]','# O(log n): mỗi lần so sánh bỏ đi một nửa','while trai <= phai: giua = (trai + phai) // 2 ...','# O(n): xem lần lượt từng tài khoản','for tk in ds: if tk.so_tk == so_tk: ...','# O(n log n): chia đôi log n tầng, mỗi tầng trộn n','sap_xep_tron(ds)','# O(n²): hai vòng lặp lồng nhau','for i in range(n - 1):','    for j in range(n - 1 - i): ...']},
+ ui:`<div class="row"><label>Số tài khoản n</label><input type="range" class="nr" min="0" max="6" value="5" style="flex:1;width:auto"><b class="nv" style="font-family:'JetBrains Mono',monospace">1.000.000</b></div>
+  <div class="row"><button class="btn red" data-o="grow">▶ Cho n tăng dần</button><button class="btn" data-o="each">So sánh từng loại ở n này</button></div>
+  <p class="note">1 bước = 1 micro giây (một phần triệu giây), con số để so sánh chứ không phải đo thật.</p>`,
+ extra:`<table class="cmp"><thead><tr><th>Thao tác trong L12 Bank</th><th>Big-O</th></tr></thead><tbody>
+  <tr><td><a href="#mang">Mảng</a>: lấy a[i] / chèn, xóa giữa</td><td>O(1) / O(n)</td></tr>
+  <tr><td><a href="#dslk">DS liên kết</a>: thêm, xóa đầu / tìm</td><td>O(1) / O(n)</td></tr>
+  <tr><td><a href="#hangdoi">Hàng đợi</a>: enqueue, dequeue</td><td>O(1)</td></tr>
+  <tr><td><a href="#quay">Quầy giao dịch</a>: hàng đợi ưu tiên (heap)</td><td>O(log n)</td></tr>
+  <tr><td><a href="#nganxep">Ngăn xếp</a>: push, pop, peek</td><td>O(1)</td></tr>
+  <tr><td><a href="#dothi">Đồ thị</a>: BFS, DFS / Dijkstra</td><td>O(V+E) / O(V²)</td></tr>
+  <tr><td><a href="#bam">Bảng băm</a>: thêm, tra cứu</td><td>O(1) TB</td></tr>
+  <tr><td><a href="#timkiem">Tìm kiếm</a>: tuần tự / nhị phân</td><td>O(n) / O(log n)</td></tr></tbody></table>`,
+ init(){this.m={n:1e6};},
+ draw(h){const n=this.m.n,items=[],lines=[],mx=14,X0=170,BW=560;
+  for(let d=0;d<=mx;d+=2){const x=X0+d/mx*BW;lines.push({x1:x,y1:12,x2:x,y2:318,c:'grid',na:1});items.push({k:'g'+d,x:x-30,y:312,w:60,h:16,c:'lbl',t:d===0?'1':'10'+String(d).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')});}
+  CX.forEach(([nm,f],i)=>{const v=f(n),y=18+i*58,w=Math.max(8,Math.log10(Math.max(v,1))/mx*BW+8),on=h.on===i,c=i>=3&&v>1e9?'act':i>=3?'warn':'';
+   items.push({k:'n'+i,x:20,y,w:140,h:42,c:'cell '+(on?'hl':''),t:`<b style="font-family:'JetBrains Mono',monospace">${nm}</b>`});
+   items.push({k:'b'+i,x:X0,y:y+6,w,h:30,c:'hbar '+(on?'on ':'')+c});
+   items.push({k:'v'+i,x:Math.min(X0+w+10,X0+BW+20),y:y+2,w:220,h:38,c:'lbl val',t:`<b>${nfmt(v)} bước</b><span>≈ ${tfmt(v)}</span>`});});
+  return{items,lines};},
+ bind(sim,sec){
+  const nr=$('.nr',sec),nv=$('.nv',sec);
+  const V=()=>{const n=sim.m.n,o={n:nfmt(n)};CX.forEach(([nm,f])=>o[nm]=nfmt(f(n)));return o;};
+  const one=()=>{sim.m.n=NS[+nr.value];nv.textContent=nfmt(sim.m.n);const S=sim.rec('bo');S({},`n = <b>${NLB[sim.m.n]}</b>. O(n²) cần ${nfmt(CX[4][1](sim.m.n))} bước ≈ <b>${tfmt(CX[4][1](sim.m.n))}</b>, còn O(log n) chỉ ${CX[1][1](sim.m.n)} bước.`,[],V());return S;};
+  nr.addEventListener('input',()=>sim.load(one().steps,false));
+  sec.addEventListener('click',ev=>{const o=ev.target.dataset?.o;if(!o)return;const S=sim.rec('bo');
+   if(o==='grow'){NS.forEach((n,k)=>{sim.m.n=n;nr.value=k;
+     const q=CX[4][1](n);S({},`n = <b>${NLB[n]}</b>: O(log n) = ${CX[1][1](n)} bước, O(n) = ${nfmt(n)} bước, O(n²) = ${nfmt(q)} bước ≈ <b>${tfmt(q)}</b>.`,[],V());});
+    S({},`n tăng 1 triệu lần (10 → 10 triệu) nhưng O(log n) chỉ tăng từ 4 lên 24 bước, còn O(n²) tăng <b>1 nghìn tỷ lần</b>. Vì vậy ngân hàng lớn không dùng nổi bọt để xếp hạng số dư.`,[],V());nv.textContent=nfmt(sim.m.n);}
+   if(o==='each'){const n=sim.m.n;S({},`So sánh 5 loại độ phức tạp với <b>${NLB[n]}</b>.`,[],V());
+    CX.forEach(([nm,f,ex,ln],i)=>S({on:i},`<b>${nm}</b>: ${nfmt(f(n))} bước ≈ ${tfmt(f(n))}. Ví dụ trong L12 Bank: ${ex}.`,ln,V()));}
+   sim.load(S.steps);});
+  sim.init();sim.load(one().steps,false);}
+});
+
+/* ---------- routing + keys ---------- */
+function route(){const id=(location.hash||'#home').slice(1);const pg=$('#p-'+id)?id:'home';
+  SIMS.forEach(s=>{if(s.id!==pg)s.stop();});
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+pg));
+  $$('.menu a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+pg));
+  const s=SIMS.find(x=>x.id===pg);if(s){s.stage.fit();s.show(s.i);}window.scrollTo(0,0);}
+addEventListener('hashchange',route);route();
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const s=SIMS.find(x=>x.sec.classList.contains('on'));if(!s)return;
+  if(e.key===' '){e.preventDefault();s.toggle();}else if(e.key==='ArrowRight'){s.stop();s.show(s.i+1);}else if(e.key==='ArrowLeft'){s.stop();s.show(s.i-1);}else if(e.key==='Home'){s.stop();s.show(0);}});
+</script>
+</body>
+</html>
