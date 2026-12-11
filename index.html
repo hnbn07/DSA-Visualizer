@@ -145,15 +145,21 @@ table.cmp a{color:var(--navy2)}
 .cards a small{display:inline-block;margin-top:8px;font:600 12px "JetBrains Mono",monospace;color:var(--red2)}
 .keys{margin-top:16px;color:var(--mut);font-size:14px}
 kbd{font:600 12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;background:var(--card);color:var(--ink)}
+.stn{cursor:pointer;padding:10px 12px;gap:6px;justify-content:flex-start}.stn .sh{display:flex;align-items:center;gap:8px}.stn .sh i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--navy2);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}.stn.core .sh i{background:var(--red2)}.stn .sh b{font-size:18px}.stn>span{font-size:15px;color:var(--mut);line-height:1.3}
+.stn:hover{outline:3px solid color-mix(in srgb,var(--gold) 60%,transparent)}.stn .sc{display:block;margin-top:auto;width:100%;background:#0f172a;color:#e2e8f0;border-radius:7px;padding:6px 6px;font:600 12.5px/1.5 "JetBrains Mono",monospace;white-space:pre;overflow:hidden}.stn.act .sc{box-shadow:0 0 0 2px var(--gold);color:#fff3b0}.stn .sc{cursor:zoom-in}.backht{display:none;position:fixed;right:22px;bottom:22px;z-index:50;background:var(--red2);color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}body.fromht .backht{display:block}.det.full{line-height:1.5;font-size:15.5px;padding:12px 16px}.det.full .dh{font-size:18px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}.det.full p{margin:0 0 5px}.det.full p b{font-size:inherit;color:var(--navy2)}.det code{font:600 13px "JetBrains Mono",monospace}.stn.end{border-style:dashed}.stn.end.ok .sh i{background:var(--ok)}.stn.end.act .sh i{background:var(--red2)}
+.stn.act{background:var(--actb);border-color:var(--red2);box-shadow:0 0 0 4px color-mix(in srgb,var(--red2) 22%,transparent)}.stn.ok{background:var(--okb);border-color:var(--ok)}.stn.bad,.bad{background:var(--actb);border-color:var(--red2);box-shadow:0 0 0 4px color-mix(in srgb,var(--red2) 25%,transparent)}
+.tok{background:var(--gold);color:#1b1b1b;border-radius:999px;font:700 12px "JetBrains Mono",monospace;box-shadow:0 3px 10px rgba(0,0,0,.25)}.tok.bad{background:var(--red2);color:#fff;border:0;box-shadow:none}.tok.ok{background:var(--ok);color:#fff}
+.det{justify-content:center;font-size:16px;line-height:1.9;display:block;padding:10px 14px}.mini{font-style:normal;display:inline-block;padding:0 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font:600 12px "JetBrains Mono",monospace;line-height:20px}.mini.red{border-color:var(--red2);background:var(--actb)}.mini.ok{border-color:var(--ok);background:var(--okb)}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="tb-in">
   <a class="brand" href="#home"><span class="logo">L12</span><span>L12 Bank<small>Chế độ mô phỏng thuật toán</small></span></a>
   <nav class="menu" aria-label="Mô phỏng">
-    <a href="#home">Tổng quan</a><a href="#bigo">Big-O</a><a href="#mang">Mảng</a><a href="#dslk">DS liên kết</a><a href="#hangdoi">Hàng đợi</a><a href="#quay">Quầy giao dịch</a><a href="#nganxep">Ngăn xếp</a><a href="#bam">Bảng băm</a><a href="#dothi">Đồ thị</a><a href="#timkiem">Tìm kiếm</a>
+    <a href="#home">Tổng quan</a><a href="#bigo">Big-O</a><a href="#mang">Mảng</a><a href="#dslk">DS liên kết</a><a href="#hangdoi">Hàng đợi</a><a href="#quay">Quầy giao dịch</a><a href="#nganxep">Ngăn xếp</a><a href="#bam">Bảng băm</a><a href="#dothi">Đồ thị</a><a href="#timkiem">Tìm kiếm</a><a href="#cuaso">Cửa sổ trượt</a><a href="#hanhtrinh">Hành trình lệnh</a>
   </nav>
 </div></header>
+<a class="backht" href="#hanhtrinh">← Về hành trình lệnh</a>
 <main id="main">
 <section class="page" id="p-home">
   <div class="phead"><div><span class="kind">L12 Bank · mô phỏng động</span><h2>Xem từng bước cấu trúc dữ liệu chạy bên trong ngân hàng</h2>
@@ -750,7 +756,8 @@ makeSim({id:'bigo',first:1,kind:'Tổng hợp · Độ phức tạp',title:'Big-
   <tr><td><a href="#nganxep">Ngăn xếp</a>: push, pop, peek</td><td>O(1)</td></tr>
   <tr><td><a href="#dothi">Đồ thị</a>: BFS, DFS / Dijkstra</td><td>O(V+E) / O(V²)</td></tr>
   <tr><td><a href="#bam">Bảng băm</a>: thêm, tra cứu</td><td>O(1) TB</td></tr>
-  <tr><td><a href="#timkiem">Tìm kiếm</a>: tuần tự / nhị phân</td><td>O(n) / O(log n)</td></tr></tbody></table>`,
+  <tr><td><a href="#timkiem">Tìm kiếm</a>: tuần tự / nhị phân</td><td>O(n) / O(log n)</td></tr>
+  <tr><td><a href="#cuaso">Cửa sổ trượt</a>: cả dãy giao dịch</td><td>O(n)</td></tr></tbody></table>`,
  init(){this.m={n:1e6};},
  draw(h){const n=this.m.n,items=[],lines=[],mx=14,X0=170,BW=560;
   for(let d=0;d<=mx;d+=2){const x=X0+d/mx*BW;lines.push({x1:x,y1:12,x2:x,y2:318,c:'grid',na:1});items.push({k:'g'+d,x:x-30,y:312,w:60,h:16,c:'lbl',t:d===0?'1':'10'+String(d).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')});}
@@ -774,8 +781,156 @@ makeSim({id:'bigo',first:1,kind:'Tổng hợp · Độ phức tạp',title:'Big-
   sim.init();sim.load(one().steps,false);}
 });
 
+const TMF=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
+/* =====================================================================
+   8. CỬA SỔ TRƯỢT – phát hiện giao dịch bất thường (dùng hàng đợi)
+   ===================================================================== */
+makeSim({id:'cuaso',kind:'Thuật toán 3 · Cửa sổ trượt (ngoài bài giảng)',title:'Cửa sổ trượt · Phát hiện giao dịch bất thường',
+ sub:'Theo dõi tiền ra của một tài khoản. Một hàng đợi giữ các giao dịch trong 10 phút gần nhất: giao dịch mới vào cuối, giao dịch quá cũ bị lấy ra ở đầu. Cảnh báo khi có từ 3 giao dịch hoặc tổng trên 50 triệu trong cửa sổ.',
+ card:'Hàng đợi giữ 10 phút gần nhất, cảnh báo rút tiền dồn dập.',bigo:['mỗi giao dịch: O(1) khấu hao','cả dãy: O(n)'],
+ W:960,H:340,
+ code:{cs:['for gd in ds_giao_dich:         # W = số phút cửa sổ','    if gd.loai not in ("RUT", "CHUYEN_DI"):','        continue                # chỉ xét tiền RA','    hd.them(gd)                 # vào CUỐI hàng đợi','    tong_tien = tong_tien + gd.so_tien','    while hd.xem_dau().thoi_gian <= gd.thoi_gian - W:','        cu = hd.lay()           # bỏ GD cũ ở ĐẦU','        tong_tien = tong_tien - cu.so_tien','    if len(hd) >= 3 or tong_tien > 50_000_000:','        canh_bao.append((gd.so_tk, gd.thoi_gian))']},
+ ui:`<div class="row"><label>Dữ liệu</label><select class="ds"><option value="vd1">Ví dụ 1: rút 2 tr liên tục (8:00–8:15)</option><option value="vd2">Ví dụ 2: chuyển 30 tr + 25 tr (15:00, 15:05)</option><option value="tonghop">Tổng hợp: có cả nạp tiền</option><option value="ngau">Ngẫu nhiên</option></select></div>
+  <div class="row"><label>Cửa sổ</label><select class="w"><option value="5">5 phút</option><option value="10" selected>10 phút</option><option value="15">15 phút</option></select><button class="btn red" data-o="run">▶ Chạy mô phỏng</button></div>
+  <p class="note">Ngưỡng như trong app: từ 3 giao dịch tiền ra, hoặc tổng tiền ra trên 50 tr trong cửa sổ. Giao dịch cách giao dịch mới từ 10 phút trở lên thì rời cửa sổ.</p>`,
+ init(p){const P={
+   vd1:[[480,'RUT',2],[482,'RUT',2],[485,'RUT',2],[487,'RUT',2],[495,'RUT',2]],
+   vd2:[[900,'CHUYEN_DI',30],[905,'CHUYEN_DI',25]],
+   tonghop:[[541,'RUT',5],[544,'CHUYEN_DI',8],[552,'RUT',20],[554,'CHUYEN_DI',15],[555,'RUT',18],[560,'NAP',30],[568,'RUT',10],[580,'CHUYEN_DI',45],[583,'RUT',9]]};
+  let d=P[p||'vd1'];if(p==='ngau'){let t=540;d=Array.from({length:9},()=>{t+=rnd(1,7);return[t,pick(['RUT','RUT','CHUYEN_DI','CHUYEN_DI','NAP']),rnd(2,30)];});}
+  this.m={g:d.map(([t,loai,tien])=>({k:nk('g'),t,loai,tien:tien*1e6})),hd:[],tong:0,cb:[]};},
+ draw(h){const X=i=>20+i*104,items=[],lines=[],c=h.c||{},g=this.m.g,hd=this.m.hd;
+  const tm=TMF;
+  const LB={RUT:'Rút',CHUYEN_DI:'Chuyển đi',NAP:'Nạp'};
+  if(hd.length&&h.cur!=null){const f=g.indexOf(hd[0]);items.push({k:'win',x:X(f)-6,y:62,w:X(h.cur)-X(f)+108,h:96,c:'band'+(h.alert?' red':''),z:0,t:`<small>cửa sổ ${this.w} phút</small>`});}
+  g.forEach((e,i)=>items.push({k:e.k,x:X(i),y:70,w:96,h:64,c:'cell '+(c[e.k]||'')+(e.loai==='NAP'?' dim':''),t:`<b>${tm(e.t)}</b><span>${LB[e.loai]}</span><em>${tr(e.tien)}</em>`}));
+  if(h.cur!=null)items.push(ptr('gd',X(h.cur)+48,36,'gd','dn red'));
+  items.push({k:'lq',x:20,y:178,w:300,h:20,c:'lbl ttl',t:'Hàng đợi hd (trong cửa sổ)'});
+  hd.forEach((e,j)=>{items.push({k:'q'+e.k,x:X(j),y:230,w:96,h:46,c:'cell '+(c['q'+e.k]||''),t:`<b>${tm(e.t)}</b><em>${tr(e.tien)}</em>`,f:[X(g.indexOf(e)),70]});if(j<hd.length-1)lines.push({x1:X(j)+96,y1:253,x2:X(j+1)-2,y2:253});});
+  if(hd.length){items.push({k:'qd',x:X(0),y:202,w:pw('dau'),h:22,c:'ptr dn red',t:'dau'});items.push({k:'qc',x:X(hd.length-1)+96-pw('cuoi'),y:202,w:pw('cuoi'),h:22,c:'ptr dn',t:'cuoi'});}
+  const al=h.alert;items.push({k:'stat',x:560,y:206,w:380,h:74,c:'box '+(al?'act':h.okc?'ok':''),t:`<span>len(hd) = ${hd.length} · tong_tien = ${tr(this.m.tong)}</span><b>${al?'⚠ CẢNH BÁO':h.okc?'✔ Bình thường':'Đang theo dõi'}</b>`});
+  this.m.cb.slice(-4).forEach((e,i)=>items.push({k:'cb'+e.k,x:20+i*232,y:298,w:222,h:30,c:'chipi act',t:`⚠ ${tm(e.t)} · ${e.n} GD · ${tr(e.tong)}`}));
+  return{items,lines};},
+ bind(sim,sec){
+  const run=()=>{const m=sim.m;m.hd=[];m.tong=0;m.cb=[];const W=sim.w=+$('.w',sec).value;const S=sim.rec('cs');
+   const tm=TMF;const V=x=>Object.assign({'len(hd)':m.hd.length,tong_tien:tr(m.tong),'cảnh báo':m.cb.length},x);
+   S({},`Duyệt các giao dịch theo thời gian, cửa sổ <b>${W} phút</b>.`,0,V());
+   m.g.forEach((e,i)=>{
+    if(e.loai==='NAP'){S({cur:i,c:{[e.k]:'hl'}},`${tm(e.t)} là <b>Nạp</b> (tiền vào) → bỏ qua.`,[1,2],V({gd:tm(e.t)}));return;}
+    m.hd.push(e);m.tong+=e.tien;S({cur:i,c:{[e.k]:'hl',['q'+e.k]:'new'}},`${tm(e.t)}: ${tr(e.tien)} vào <b>cuối</b> hàng đợi, tổng = ${tr(m.tong)}.`,[3,4],V({gd:tm(e.t)}));
+    while(m.hd[0].t<=e.t-W){const o=m.hd[0];S({cur:i,c:{[e.k]:'hl',['q'+o.k]:'act',[o.k]:'act'}},`Giao dịch đầu hàng (${tm(o.t)}) đã cũ hơn ${W} phút so với ${tm(e.t)}.`,5,V({gd:tm(e.t)}));
+     m.hd.shift();m.tong-=o.tien;S({cur:i,c:{[e.k]:'hl'}},`<b>Lấy ra ở đầu</b>, trừ ${tr(o.tien)} → tổng còn ${tr(m.tong)}. Cửa sổ trượt sang phải.`,[6,7],V({gd:tm(e.t)}));}
+    const al=m.hd.length>=3||m.tong>5e7;
+    if(al){m.cb.push({k:e.k,t:e.t,n:m.hd.length,tong:m.tong});S({cur:i,alert:1,c:{[e.k]:'act'}},`<b>Cảnh báo</b>: ${m.hd.length>=3?`${m.hd.length} giao dịch trong ${W} phút`:''}${m.hd.length>=3&&m.tong>5e7?' và ':''}${m.tong>5e7?`tổng ${tr(m.tong)} &gt; 50 tr`:''}.`,[8,9],V({gd:tm(e.t)}));}
+    else S({cur:i,okc:1,c:{[e.k]:'ok'}},`${m.hd.length} giao dịch, tổng ${tr(m.tong)}: chưa vượt ngưỡng.`,8,V({gd:tm(e.t)}));});
+   S({},`Xong. Mỗi giao dịch vào hàng đợi 1 lần và ra tối đa 1 lần → cả dãy chỉ <b>O(n)</b>. Có <b>${m.cb.length}</b> cảnh báo.`,[],V());
+   return S.steps;};
+  sim.reset=p=>{sim.init(p);sim.w=+$('.w',sec).value;const S=sim.rec('cs');S({},'Các giao dịch của tài khoản xếp theo thời gian. Bấm <b>Chạy mô phỏng</b>.',[],{n:sim.m.g.length});sim.load(S.steps,false);};
+  $('.ds',sec).addEventListener('change',e=>sim.reset(e.target.value));
+  sec.addEventListener('click',ev=>{const o=ev.target.dataset?.o;if(!o)return;
+   if(o==='run'){if($('.ds',sec).value==='ngau')sim.init('ngau');sim.load(run());}});
+  sim.reset('vd1');}
+});
+
+/* =====================================================================
+   HÀNH TRÌNH MỘT LỆNH CHUYỂN TIỀN – 7 cấu trúc phối hợp (theo slide 26)
+   ===================================================================== */
+makeSim({id:'hanhtrinh',kind:'Tình huống tổng hợp · 7 cấu trúc dữ liệu',title:'Tình huống: hành trình một lệnh chuyển tiền',
+ sub:'Một lệnh chuyển tiền đi qua 7 cấu trúc dữ liệu theo đúng thứ tự: bảng băm → hàng đợi → đồ thị → cây B+Tree → ngăn xếp → danh sách liên kết → mảng. Chọn tình huống rồi bấm Gửi lệnh để xem lệnh đi từng trạm.',
+ card:'Một lệnh chuyển tiền đi qua cả 7 cấu trúc, từng trạm một.',bigo:['băm: O(1)','hàng đợi: O(1)','đồ thị: O(V+E)','B+Tree: O(log n)'],
+ W:960,H:540,
+ code:{ht:['def xu_ly_lenh(lenh):','    # 1. BẢNG BĂM: chống trùng, tra TK','    if lenh.ma in da_xu_ly:','        return "Từ chối: lệnh trùng"','    nhan = bang_tk[lenh.den]','    # 2. HÀNG ĐỢI: vào cuối, lấy ở đầu','    hang_doi.them(lenh)','    lenh = hang_doi.lay()','    # 3. ĐỒ THỊ: DFS tìm vòng tiền','    if co_vong_tien(do_thi, lenh.tu):','        return "Giữ lại: chờ duyệt"','    # 4. CÂY B+: đọc/ghi số dư','    so_du = chi_muc.doc(lenh.tu)','    chi_muc.ghi(lenh.tu, so_du - lenh.tien)','    # 5. NGĂN XẾP: lưu để hoàn tác','    hoan_tac.append(("tru", lenh))','    if loi:','        tra_lai(hoan_tac.pop())','    # 6. DSLK: thêm cuối sao kê','    sao_ke.them_cuoi(Nut(lenh))','    # 7. MẢNG: số dư theo ngày','    so_du_ngay.append(so_du - lenh.tien)','    return "Hoàn tất"']},
+ ui:`<div class="row"><label>Tình huống</label><select class="kb"><option value="ok">Lệnh bình thường</option><option value="trung">Lệnh trùng (gửi 2 lần)</option><option value="vong">Tiền chạy vòng (nghi rửa tiền)</option><option value="loi">Lỗi khi ghi → hoàn tác</option></select></div>
+  <div class="row"><button class="btn red" data-o="gui">▶ Gửi lệnh</button><button class="btn alt" data-o="reset">Đặt lại</button></div>
+  <p class="note">Lệnh LC-0105: TK 1001 (An) chuyển 5 tr cho TK 2002 (Bình). Trạm đỏ là trạm đang xử lý, trạm xanh là đã qua. <b>Bấm vào một trạm</b> để mở trang minh hoạ của cấu trúc đó. Bấm vào <b>ô code</b> trong trạm để nhảy tới trạm đó trong hành trình.</p>`,
+ init(){this.m={st:{},tok:null,tokc:'',det:'',done:null,full:0};},
+ draw(h){const m=this.m,items=[],lines=[];
+  const P=[[20,40],[260,40],[500,40],[740,40],[740,255],[500,255],[260,255]];
+  const N=[['Bảng băm','Tra tài khoản nhận, chống lệnh trùng'],['Hàng đợi','Lệnh chờ xử lý theo thứ tự'],['Đồ thị','Kiểm tra gian lận, rửa tiền'],['Cây B+Tree','Đọc/ghi số dư qua chỉ mục'],['Ngăn xếp','Lỗi → hoàn tác từng bước'],['DS liên kết','Thêm vào lịch sử sao kê'],['Mảng','Cập nhật chuỗi số dư theo ngày']];
+  const CD=[['if ma in da_xu_ly:','tk = bang_tk[den]'],['hang_doi.them(lenh)','lenh = hang_doi.lay()'],['if co_vong(tu):','    giu_lai(lenh)'],['sd = chi_muc.doc(tu)','chi_muc.ghi(tu, sd-5)'],['hoan_tac.append(b)','if loi: hoan_tac.pop()'],['sao_ke.them_cuoi(nut)','# nối vào cuối DS'],['so_du_ngay.append(15)','# thêm cuối, O(1)']];
+  P.forEach(([x,y],i)=>items.push({k:'s'+i,x,y,w:200,h:172,c:'box stn '+(i%3===1||i>=4?'core ':'')+(m.st[i]||''),t:`<div class="sh"><i>${i+1}</i><b>${N[i][0]}</b></div><span>${N[i][1]}</span><code class="sc">${CD[i].map(esc).join('<br>')}</code>`}));
+  items.push({k:'end',x:20,y:255,w:200,h:172,c:'box stn end '+(m.done==='ok'?'ok':m.done?'act':''),t:`<div class="sh"><i>${m.done==='ok'?'✓':m.done?'✕':'…'}</i><b>${m.done==='ok'?'Hoàn tất':m.done?'Dừng lệnh':'Hoàn tất'}</b></div><span>${m.done==='ok'?'Tiền đã tới TK 2002':m.done||'Chờ lệnh đi tới'}</span>`});
+  const pass=i=>m.st[i]==='ok'||m.st[i]==='act'&&m.st[i+1]?'hl':'';
+  const seg=(i,a,b)=>lines.push(Object.assign(a,{c:m.st[i]==='ok'&&m.st[i+1]?'hl':''}));
+  seg(0,{x1:222,y1:126,x2:256,y2:126});seg(1,{x1:462,y1:126,x2:496,y2:126});seg(2,{x1:702,y1:126,x2:736,y2:126});
+  seg(3,{x1:840,y1:214,x2:840,y2:251});seg(4,{x1:738,y1:341,x2:704,y2:341});seg(5,{x1:498,y1:341,x2:464,y2:341});
+  lines.push({x1:258,y1:341,x2:224,y2:341,c:m.done==='ok'?'hl':''});
+  if(m.tok!=null){const [x,y]=m.tok<7?P[m.tok]:[20,255];items.push({k:'tok',x:x+40,y:y-14,w:150,h:26,c:'tok '+m.tokc,z:5,t:'✉ LC-0105 · 5 tr',f:[20,-30]});}
+  items.push({k:'det',x:20,y:446,w:920,h:m.full?215:86,c:'box det'+(m.full?' full':''),t:m.det||'<span>Chi tiết của trạm đang xử lý sẽ hiện ở đây.</span>'});
+  return{items,lines,stn:m.tok,H:m.full?675:540};},
+ bind(sim,sec){
+  const mi=(a,c='')=>`<em class="mini ${c}">${a}</em>`;
+  const run=kb=>{sim.init();const m=sim.m;const S=sim.rec('ht');
+   const V=x=>Object.assign({lenh:'LC-0105','TK 1001':m.b1!=null?tr(m.b1):'20 tr','TK 2002':m.b2!=null?tr(m.b2):'8 tr'},x);
+   const at=(i,det,ln,v,c='')=>{m.st[i]='act';m.tok=i;m.tokc=c;m.det=det;S({},det.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().length?`<b>Trạm ${i+1}</b> · `+det:det,ln,V(v));};
+   const fin=(msg,done,det)=>{m.done=done;m.det=`<div class="dh">${msg}</div>${det||''}`;m.full=1;S({},msg,[],V());};
+   S({},'Giao dịch viên nhập lệnh <b>LC-0105</b>: TK 1001 (An) chuyển <b>5 tr</b> cho TK 2002 (Bình). Lệnh bắt đầu đi qua 7 trạm.',0,V());
+   /* 1 băm */
+   const mx=kb==='trung'?['LC-0103','LC-0104','LC-0105']:['LC-0103','LC-0104'];
+   m.tok=0;m.st[0]='act';m.det=`<b>Băm mã lệnh</b> hash("LC-0105") → ô 5. Tập lệnh đã xử lý: ${mx.map(x=>mi(x,x==='LC-0105'?'red':'')).join(' ')}`;
+   S({},`<b>Trạm 1 · Bảng băm</b>: kiểm tra mã lệnh LC-0105 đã xử lý chưa, chỉ cần 1 lần tra (O(1)).`,[1,2],V({'da_xu_ly':mx.length}));
+   if(kb==='trung'){m.st[0]='bad';m.tokc='bad';S({},'LC-0105 <b>đã có</b> trong bảng băm: khách bấm gửi 2 lần. Lệnh bị chặn ngay, không trừ tiền lần nữa.',[2,3],V());
+    return fin('<b>Từ chối: lệnh trùng.</b> Bảng băm chặn ngay ở trạm 1, các trạm sau không phải chạy.','Từ chối: lệnh trùng',`<p><b>Vì sao bị chặn?</b> Mã lệnh LC-0105 đã có trong tập <code>da_xu_ly</code> (bảng băm) từ lần gửi trước. Thường do khách bấm "Chuyển" 2 lần hoặc mạng tự gửi lại.</p><p><b>Bảng băm giúp gì?</b> hash("LC-0105") chỉ thẳng tới ô cần xem, nên kiểm tra chỉ mất <b>O(1)</b> dù có hàng triệu lệnh. Nếu lưu bằng mảng thì phải dò từng lệnh, mất O(n).</p><p><b>Kết quả:</b> không trừ tiền lần thứ hai. TK 1001 vẫn 20 tr, TK 2002 vẫn 8 tr, lệnh không được đưa vào hàng đợi.</p>`),S.steps;}
+   m.det=`hash("2002") → ô 2 → ${mi('2002 · Bình · 8 tr','ok')} Không cần duyệt cả danh sách tài khoản.`;S({},'Không trùng. Tra tiếp <b>TK nhận 2002</b> trong bảng băm: tìm thấy Bình ngay (O(1)).',4,V({'da_xu_ly':mx.length,nhan:'Bình'}));
+   m.st[0]='ok';
+   /* 2 hàng đợi */
+   m.st[1]='act';m.tok=1;m.det=`dau → ${mi('LC-0103')} ${mi('LC-0104')} ${mi('LC-0105','red')} ← cuoi`;
+   S({},'<b>Trạm 2 · Hàng đợi</b>: lệnh vào <b>cuối</b> hàng, đứng sau 2 lệnh gửi trước (FIFO).',[5,6],V({'len(hang_doi)':3}));
+   m.det=`Đã xử lý ${mi('LC-0103','ok')} ${mi('LC-0104','ok')} · dau → ${mi('LC-0105','red')}`;
+   S({},'Hai lệnh trước được xử lý xong, tới lượt LC-0105: <b>lấy ra ở đầu</b> hàng (O(1)).',7,V({'len(hang_doi)':0}));
+   m.st[1]='ok';
+   /* 3 đồ thị */
+   m.st[2]='act';m.tok=2;
+   if(kb==='vong'){m.det=`DFS từ 1001: ${mi('1001')}→${mi('3003')}→${mi('4004')}→${mi('1001','red')} quay về đỉnh đang thăm → <b>vòng tiền</b>`;
+    S({},'<b>Trạm 3 · Đồ thị</b>: DFS theo các lần chuyển tiền gần đây của 1001 thì gặp lại chính 1001: tiền chạy vòng, dấu hiệu rửa tiền.',[8,9],V());
+    m.st[2]='bad';m.tokc='bad';S({},'Lệnh <b>bị giữ lại</b> để bộ phận rủi ro duyệt. Chưa trừ tiền nên không cần hoàn tác.',10,V());
+    return fin('<b>Giữ lại: chờ duyệt rủi ro.</b> Đồ thị phát hiện vòng tiền 1001 → 3003 → 4004 → 1001.','Giữ lại chờ duyệt rủi ro',`<p><b>Vòng tiền là gì?</b> Mỗi tài khoản là một đỉnh, mỗi lần chuyển tiền là một mũi tên. Tiền đi 1001 → 3003 → 4004 rồi quay về 1001 tạo thành một vòng khép kín. Đây là dấu hiệu "xoay vòng" để che nguồn gốc tiền (rửa tiền).</p><p><b>DFS phát hiện thế nào?</b> DFS đánh dấu "xám" các tài khoản đang đi dở. Gặp lại một tài khoản đang xám (1001) nghĩa là có vòng. Chi phí là <b>O(V + E)</b>, tức xem mỗi tài khoản và mỗi lần chuyển một lần.</p><p><b>Kết quả:</b> lệnh được chuyển sang bộ phận rủi ro duyệt tay. Số dư chưa bị đọc hay ghi nên chưa trừ tiền, không cần hoàn tác.</p>`),S.steps;}
+   m.det=`DFS từ 1001: ${mi('1001')}→${mi('2002')}→${mi('5005')} không quay lại đỉnh đang thăm → ${mi('không có vòng tiền','ok')}`;
+   S({},'<b>Trạm 3 · Đồ thị</b>: DFS theo dòng tiền đi ra từ 1001, không thấy vòng tiền nào quay về. Lệnh an toàn.',[8,9],V());
+   m.st[2]='ok';
+   /* 4 B+Tree */
+   m.st[3]='act';m.tok=3;m.det=`Gốc ${mi('[2000 | 4000]')} → nút lá ${mi('1001 · 20 tr','red')} · chỉ đi 2 tầng, không quét cả bảng (O(log n))`;
+   S({},'<b>Trạm 4 · Cây B+Tree</b>: đi từ gốc xuống nút lá chứa TK 1001 để <b>đọc số dư</b>: 20 tr, đủ để chuyển 5 tr.',[11,12],V({so_du:'20 tr'}));
+   m.b1=15e6;m.det=`Nút lá: ${mi('1001 · 20 tr → 15 tr','red')} Ghi ngay trên nút lá vừa tìm được.`;
+   S({},'<b>Ghi số dư mới</b> 20 − 5 = 15 tr vào nút lá của TK 1001.',13,V({so_du:'20 tr'}));
+   m.st[3]='ok';
+   /* 5 ngăn xếp */
+   m.st[4]='act';m.tok=4;m.det=`Ngăn xếp hoan_tac (đỉnh bên phải): ${mi('trừ 5 tr ở 1001','red')} ← đỉnh`;
+   S({},'<b>Trạm 5 · Ngăn xếp</b>: mỗi bước đã làm được <b>push</b> lên ngăn xếp hoàn tác, phòng khi có lỗi.',[14,15],V({'len(hoan_tac)':1}));
+   if(kb==='loi'){m.det=`Ghi TK 2002 ${mi('LỖI mất kết nối','red')} · pop ${mi('trừ 5 tr ở 1001')} → cộng trả 5 tr · ngăn xếp rỗng`;
+    m.st[4]='bad';m.tokc='bad';S({},'Ghi tiền vào TK 2002 <b>bị lỗi</b>. Lấy bước trên đỉnh ra (<b>pop</b>) và làm ngược lại: cộng trả 5 tr cho 1001.',[16,17],V({'len(hoan_tac)':1}));
+    m.b1=20e6;S({},'Ngăn xếp đã rỗng: mọi bước đã được hoàn tác theo thứ tự <b>ngược</b> (vào sau, ra trước). TK 1001 về lại 20 tr.',17,V({'len(hoan_tac)':0}));
+    return fin('<b>Lệnh bị hủy an toàn.</b> Ngăn xếp hoàn tác trả TK 1001 về 20 tr, không ai mất tiền.','Hủy, đã hoàn tác',`<p><b>Chuyện gì xảy ra?</b> Hệ thống đã trừ 5 tr ở TK 1001, và bước này đã được <b>push</b> vào ngăn xếp <code>hoan_tac</code>. Nhưng lúc cộng tiền vào TK 2002 thì mất kết nối.</p><p><b>Ngăn xếp giúp gì?</b> Bước làm sau được hoàn tác trước (vào sau, ra trước). <b>Pop</b> bước "trừ 5 tr ở 1001" ra rồi làm ngược lại, tức cộng trả 5 tr. Mỗi lần push hay pop chỉ mất O(1).</p><p><b>Kết quả:</b> TK 1001 về lại 20 tr, TK 2002 vẫn 8 tr. Không ghi sao kê, không cập nhật số dư ngày. Giao dịch viên báo khách thử lại.</p>`),S.steps;}
+   m.b2=13e6;m.det=`Ghi TK 2002: 8 tr → 13 tr ${mi('thành công','ok')} · không có lỗi nên không phải pop`;
+   S({},'Cộng 5 tr vào TK 2002 thành công (8 → 13 tr). Không có lỗi nên <b>không cần hoàn tác</b>.',16,V({'len(hoan_tac)':1}));
+   m.st[4]='ok';
+   /* 6 DSLK */
+   m.st[5]='act';m.tok=5;m.det=`dau → ${mi('03/12 nạp 10 tr')}→${mi('07/12 rút 2 tr')}→${mi('11/12 chuyển 5 tr','red')}→ None`;
+   S({},'<b>Trạm 6 · DS liên kết</b>: tạo một nút mới cho giao dịch và nối vào <b>cuối</b> sao kê của TK 1001. Không phải dời nút cũ.',[18,19],V());
+   m.st[5]='ok';
+   /* 7 mảng */
+   m.st[6]='act';m.tok=6;m.det=`so_du_ngay: ${['12','18','18','20'].map((v,i)=>mi(`[${i}] ${v} tr`)).join(' ')} ${mi('[4] 15 tr','red')} ← append cuối, O(1)`;
+   S({},'<b>Trạm 7 · Mảng</b>: thêm số dư cuối ngày (15 tr) vào <b>cuối</b> mảng chuỗi số dư theo ngày, dùng để vẽ biểu đồ và tính lãi.',[20,21],V());
+   m.st[6]='ok';m.tok=7;m.tokc='ok';
+   return fin('<b>Hoàn tất.</b> TK 1001: 20 → 15 tr, TK 2002: 8 → 13 tr. Lệnh đã đi qua đủ 7 cấu trúc dữ liệu.','ok',`<p><b>Số dư sau lệnh:</b> TK 1001 từ 20 còn 15 tr, TK 2002 từ 8 lên 13 tr.</p><p><b>Mỗi cấu trúc làm một việc:</b> bảng băm chặn lệnh trùng và tìm TK nhận trong O(1). Hàng đợi giữ đúng thứ tự gửi. Đồ thị (DFS) kiểm tra rửa tiền. Cây B+Tree đọc và ghi số dư trong O(log n). Ngăn xếp giữ các bước để hoàn tác khi lỗi. DS liên kết nối giao dịch vào sao kê. Mảng lưu chuỗi số dư theo ngày.</p><p><b>Ý chính:</b> không cấu trúc nào làm tốt mọi việc. Hệ thống ngân hàng ghép nhiều cấu trúc, mỗi cái đặt đúng chỗ nó mạnh nhất.</p>`),S.steps;};
+  sim.reset=()=>{sim.init();const S=sim.rec('ht');S({},'Lệnh LC-0105 đang chờ gửi. Chọn tình huống rồi bấm <b>Gửi lệnh</b>.',[],{lenh:'LC-0105','TK 1001':'20 tr','TK 2002':'8 tr'});sim.load(S.steps,false);};
+  sec.addEventListener('click',e=>{const o=e.target.dataset?.o;if(!o)return;if(o==='reset')sim.reset();if(o==='gui')sim.load(run($('.kb',sec).value));});
+  $('.kb',sec).addEventListener('change',()=>sim.reset());
+  const GO=['bam','hangdoi','dothi','timkiem','nganxep','dslk','mang'];
+  $('.stage',sec).addEventListener('click',e=>{const el=e.target.closest('.it.stn');if(!el)return;let key=null;
+   for(const[k2,v]of sim.stage.map)if(v===el)key=k2;const gi=+String(key).slice(1);
+   if(!e.target.closest('.sc')&&key!=='end'&&GO[gi]){sim.stop();document.body.classList.add('fromht');location.hash='#'+GO[gi];if(GO[gi]==='timkiem')setTimeout(()=>$('#p-timkiem [data-o=np]')?.click(),350);return;}
+   key=null;for(const[k2,v]of sim.stage.map)if(v===el)key=k2;
+   const i=key==='end'?7:+String(key).slice(1);if(!(i>=0&&i<=7))return;
+   let j=i===7&&sim.steps.length>1?sim.steps.length-1:sim.steps.findIndex(x=>x.stn===i);
+   if(j<0){$('.kb',sec).value='ok';sim.steps=run('ok');j=sim.steps.findIndex(x=>x.stn===i);}
+   sim.stop();sim.show(Math.max(0,j));});
+  sim.reset();}
+});
+
 /* ---------- routing + keys ---------- */
 function route(){const id=(location.hash||'#home').slice(1);const pg=$('#p-'+id)?id:'home';
+  if(pg==='hanhtrinh'||pg==='home')document.body.classList.remove('fromht');
   SIMS.forEach(s=>{if(s.id!==pg)s.stop();});
   $$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+pg));
   $$('.menu a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+pg));
